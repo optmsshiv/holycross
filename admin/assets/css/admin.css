@@ -59,7 +59,7 @@ a { color: var(--teal); }
 .adm-user__menu { position: absolute; right: 0; top: calc(100% + 8px); background: var(--white); border: 1px solid var(--line); border-radius: var(--r); box-shadow: var(--shadow); min-width: 190px; padding: 6px; z-index: 30; }
 .adm-user__menu a, .adm-user__menu button { display: block; width: 100%; text-align: left; padding: 9px 12px; border: 0; background: none; font: inherit; color: var(--text); text-decoration: none; border-radius: 4px; cursor: pointer; }
 .adm-user__menu a:hover, .adm-user__menu button:hover { background: var(--powder); }
-.adm-content { padding: 28px; max-width: 1240px; width: 100%; margin: 0 auto; }
+.adm-content { padding: clamp(24px, 3vw, 40px); max-width: 1440px; width: 100%; margin: 0 auto; }
 .adm-burger { display: none; }
 
 /* ---------------- cards / tables / forms ---------------- */
@@ -71,10 +71,15 @@ a { color: var(--teal); }
 .adm-card { background: var(--white); border: 1px solid var(--line); border-radius: var(--r); padding: 20px 22px; box-shadow: var(--shadow); }
 .adm-card h2 { font-size: 18px; margin-bottom: 12px; }
 .adm-card h3 { font-size: 15.5px; }
-.adm-stat { display: flex; flex-direction: column; gap: 4px; }
-.adm-stat__n { font-family: var(--serif); font-size: 30px; color: var(--teal); }
+.adm-stat { display: flex; align-items: flex-start; gap: 14px; padding: 22px 24px; }
+.adm-stat__ic { flex: 0 0 auto; width: 44px; height: 44px; display: grid; place-items: center;
+  border-radius: 12px; background: var(--teal-06, rgba(15,76,76,.06)); color: var(--teal);
+  border: 1px solid rgba(15,76,76,.10); }
+.adm-stat__ic svg { width: 20px; height: 20px; }
+.adm-stat__body { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.adm-stat__n { font-family: var(--serif); font-size: 30px; line-height: 1.1; color: var(--teal); }
 .adm-stat__l { color: var(--muted); font-size: 12.5px; }
-.adm-stat__note { font-size: 11.5px; color: var(--gold); letter-spacing: .06em; text-transform: uppercase; }
+.adm-stat__note { font-size: 11px; color: var(--gold-ink, #8A652C); letter-spacing: .06em; text-transform: uppercase; }
 .adm-table-wrap { overflow-x: auto; }
 .adm-table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
 .adm-table th { text-align: left; font-size: 11px; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); padding: 10px 12px; border-bottom: 1px solid var(--line); }
@@ -256,7 +261,12 @@ code.adm-action { font-size: 11.5px; background: var(--ivory); border: 1px solid
 
 /* ---------------- stat cards ---------------- */
 .adm-stat--pending { border-style: dashed; box-shadow: none; }
-.adm-stat__link { font-size: 12.5px; font-weight: 600; margin-top: 4px; }
+.adm-stat__link { font-size: 12.5px; font-weight: 600; margin-top: 6px; display: inline-flex; align-items: center; gap: 4px; color: var(--teal); }
+.adm-stat__link svg { width: 13px; height: 13px; transform: rotate(180deg); transition: transform .2s var(--ease, ease); }
+.adm-stat__link:hover svg { transform: rotate(180deg) translateX(2px); }
+.adm-mod { position: relative; transition: box-shadow .25s var(--ease, ease), transform .25s var(--ease, ease), border-color .25s var(--ease, ease); }
+.adm-mod:hover { border-color: rgba(15,76,76,.28); box-shadow: 0 6px 18px rgba(23,37,42,.08); transform: translateY(-1px); }
+@media (prefers-reduced-motion: reduce) { .adm-mod, .adm-mod:hover { transition: none; transform: none; } }
 
 /* ---------------- states: empty / error ---------------- */
 .adm-state { padding: 26px 22px; text-align: center; border-radius: var(--r); margin: 10px 0; }
@@ -423,3 +433,51 @@ fieldset.adm-plain { border: 0; margin: 0; padding: 0; min-width: 0; }
 .cms-imgcard__actions { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-top: 4px; }
 .cms-imgcard__actions .adm-btn--danger { margin-left: auto; }
 @media (prefers-reduced-motion: reduce) { .cms-imgcard { transition: none; } }
+
+
+/* ============================================================
+   STAGE 12 · DASHBOARD UX REFRESH
+   Section rhythm, quick-action bar, dashboard split grid.
+   ============================================================ */
+.adm-stack { display: flex; flex-direction: column; gap: 22px; }
+.adm-stack > .adm-page-head { margin: 2px 0 0; }
+.adm-stack > .adm-grid, .adm-stack > .adm-card { margin: 0; }
+
+/* quick actions lead the page */
+.adm-quickbar { display: flex; align-items: center; justify-content: space-between; gap: 18px 28px; flex-wrap: wrap;
+  border-left: 3px solid var(--gold, #C6A15B); }
+.adm-quickbar__head { min-width: 0; }
+.adm-quickbar__head h2 { margin-bottom: 2px; }
+.adm-quickbar__hint, .adm-sect__hint { font-size: 12.5px; color: var(--muted); margin: 0; }
+.adm-sect__head { margin-bottom: 16px; }
+.adm-sect__head h2 { margin-bottom: 2px; }
+.adm-quickbar .adm-actions { flex: 1 1 auto; justify-content: flex-end; }
+.adm-btn svg { width: 16px; height: 16px; flex: 0 0 auto; }
+.adm-btn--soon svg { opacity: .55; }
+
+/* dashboard bottom split: activity gets the desk, enquiries the side */
+.adm-grid--dash { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); align-items: start; }
+.adm-grid--dash > .adm-card { height: 100%; }
+
+/* 7 module tiles: even 4-up rows on wide screens, tidy 2-up below */
+.adm-modgrid { gap: 14px; }
+.adm-modgrid .adm-stat { padding: 18px 20px; }
+.adm-modgrid .adm-stat__n { font-size: 26px; }
+.adm-modgrid .adm-stat__ic { width: 38px; height: 38px; border-radius: 10px; }
+.adm-modgrid .adm-stat__ic svg { width: 17px; height: 17px; }
+
+@media (max-width: 1280px) {
+  .adm-grid--dash { grid-template-columns: 1fr; }
+}
+@media (max-width: 1080px) {
+  .adm-quickbar { flex-direction: column; align-items: stretch; }
+  .adm-quickbar .adm-actions { justify-content: flex-start; }
+}
+@media (max-width: 900px) {
+  .adm-stack { gap: 16px; }
+  .adm-modgrid { grid-template-columns: repeat(2, 1fr); }
+}
+@media (max-width: 560px) {
+  .adm-modgrid { grid-template-columns: 1fr; }
+  .adm-stat { padding: 16px 18px; }
+}

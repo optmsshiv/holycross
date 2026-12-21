@@ -34,6 +34,12 @@ function admin_head(string $title): string {
 }
 
 function admin_page_start(string $title, array $crumbs, string $active = ''): void {
+    /* The cli-server SAPI (and some host configs) start a 4096-byte chunked
+       output buffer; once the admin shell exceeds it, headers are sent and
+       permission-gate redirects die. Replace it with an unbounded buffer so
+       gates/redirects stay header-able for the whole request. */
+    while (ob_get_level() > 0) ob_end_clean();
+    ob_start();
     send_security_headers();
     session_bootstrap();
     $u = require_login();

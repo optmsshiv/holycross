@@ -27,6 +27,7 @@ function is_ajax(): bool  {
 
 /** JSON response envelope used by every AJAX endpoint. */
 function json_out(bool $success, string $message, array $data = [], array $errors = [], int $code = 200): never {
+    while (ob_get_level() > 0) ob_end_clean();   // never mix HTML into JSON
     http_response_code($code);
     header('Content-Type: application/json; charset=utf-8');
     header('Cache-Control: no-store');
@@ -38,6 +39,9 @@ function json_out(bool $success, string $message, array $data = [], array $error
 }
 
 function redirect(string $path): never {
+    /* Discard any buffered shell output so the Location header can still
+       be sent (pages echo their chrome before permission gates run). */
+    while (ob_get_level() > 0) ob_end_clean();
     header('Location: ' . $path, true, 303);
     exit;
 }

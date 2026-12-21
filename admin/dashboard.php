@@ -1,13 +1,15 @@
 <?php
 /**
- * Dashboard (Stage 9). Protected by require_login (via admin_page_start)
- * + require_permission('dashboard.view').
+ * Dashboard (Stage 9 · Stage-12 UX refresh). Protected by require_login
+ * (via admin_page_start) + require_permission('dashboard.view').
  * Data honesty rules (brief §8/§42):
  *  - counters exist ONLY for tables that really exist (users, roles,
  *    audit_logs, sessions);
  *  - content modules show "Module not yet configured" — never fake
  *    numbers, never invented records;
  *  - quick actions for unbuilt modules are disabled and labelled.
+ * UX (Stage 12): quick actions lead the page (most-used first),
+ * system stats and content modules follow, activity + enquiries close.
  */
 declare(strict_types=1);
 require_once __DIR__ . '/includes/layout.php';
@@ -16,10 +18,32 @@ admin_page_start('Dashboard', [], 'Dashboard');
 require_permission('dashboard.view');
 $u = current_user();
 
+$ic = fn(string $id): string => '<svg aria-hidden="true"><use href="#i-' . $id . '"/></svg>';
+
+echo '<div class="adm-stack">';
+
 echo admin_page_header([
     'title'       => 'Welcome back, ' . $u['name'],
     'description' => 'Signed in as ' . $u['role_name'] . '. Last sign-in: ' . ($u['last_login_at'] ?? 'first session') . '.',
 ]);
+
+/* ---------- quick actions (brief §10): top of page, no fake CRUD ---------- */
+echo '<section class="adm-card adm-quickbar" aria-labelledby="quick-actions-h"><div class="adm-quickbar__head">'
+   . '<h2 id="quick-actions-h">Quick actions</h2>'
+   . '<p class="adm-quickbar__hint">Jump straight into your most common tasks</p></div>'
+   . '<div class="adm-actions adm-quick">';
+$soon = fn(string $label, string $icon) => '<button class="adm-btn adm-btn--ghost adm-btn--soon" type="button" disabled>'
+    . $ic($icon) . $label . '<span class="adm-btn__soon">Available in upcoming CMS module</span></button>';
+if (can('news.create'))     echo '<a class="adm-btn" href="/admin/news/create.php">' . $ic('news') . 'Create News</a>';
+if (can('events.create'))   echo '<a class="adm-btn" href="/admin/events/create.php">' . $ic('calendar') . 'Create Event</a>';
+if (can('notices.create'))  echo '<a class="adm-btn" href="/admin/notices/create.php">' . $ic('bell') . 'Create Notice</a>';
+if (can('circulars.create')) echo '<a class="adm-btn" href="/admin/circulars/create.php">' . $ic('doc') . 'Create Circular</a>';
+if (can('downloads.create')) echo '<a class="adm-btn adm-btn--ghost" href="/admin/downloads/create.php">' . $ic('upload') . 'Upload Document</a>';
+if (can('admissions.view')) echo $soon('View Enquiries', 'mail');
+if (can('users.create'))    echo '<a class="adm-btn adm-btn--ghost" href="/admin/users/create.php">' . $ic('users') . 'Add user</a>';
+if (can('settings.manage')) echo '<a class="adm-btn adm-btn--ghost" href="/admin/settings/index.php">' . $ic('gear') . 'Site settings</a>';
+echo '<a class="adm-btn adm-btn--ghost" href="/admin/profile.php">' . $ic('faculty') . 'My profile</a>';
+echo '</div></section>';
 
 /* ---------- real, DB-backed statistics (Stage 8 tables) ---------- */
 $st = db()->query('SELECT COUNT(*) FROM users WHERE status = "active"');
@@ -35,15 +59,18 @@ $liveSessions = (int) $st->fetchColumn();
 
 echo '<div class="adm-grid adm-grid--4">';
 foreach ([
-    [$activeUsers,  'Active accounts',   ''],
-    [$roleCount,    'Roles configured',  ''],
-    [$todayEvents,  'Audit events today', ''],
-    [$liveSessions, 'Live sessions',     ''],
-] as [$n, $label, $note]) {
-    echo '<div class="adm-card adm-stat"><span class="adm-stat__n">' . $n . '</span>'
+    [$activeUsers,  'Active accounts',    'users',  ''],
+    [$roleCount,    'Roles configured',   'roles',  ''],
+    [$todayEvents,  'Audit events today', 'audit',  ''],
+    [$liveSessions, 'Live sessions',      'shield', ''],
+] as [$n, $label, $icon, $note]) {
+    echo '<div class="adm-card adm-stat">'
+       . '<span class="adm-stat__ic" aria-hidden="true">' . $ic($icon) . '</span>'
+       . '<span class="adm-stat__body">'
+       . '<span class="adm-stat__n">' . $n . '</span>'
        . '<span class="adm-stat__l">' . e($label) . '</span>'
        . ($note !== '' ? '<span class="adm-stat__note">' . e($note) . '</span>' : '')
-       . '</div>';
+       . '</span></div>';
 }
 echo '</div>';
 
@@ -57,30 +84,35 @@ $publicCount = function (string $module, string $extra = ''): int {
     return (int) $st->fetchColumn();
 };
 $moduleCards = [
-    ['news',     'Published News',   $publicCount('news'),                                    'news.view',      '/admin/news/index.php',     'Live on the public site'],
-    ['events',   'Upcoming Events',  $publicCount('events', ' AND t.event_date >= CURDATE()'), 'events.view',    '/admin/events/index.php?when=upcoming', 'From today onward'],
-    ['notices',  'Active Notices',   $publicCount('notices'),                                 'notices.view',   '/admin/notices/index.php',  'Published and not expired'],
-    ['circulars','Recent Circulars', $publicCount('circulars', ' AND t.published_at >= DATE_SUB(NOW(), INTERVAL 30 DAY)'), 'circulars.view', '/admin/circulars/index.php', 'Published in the last 30 days'],
-    ['gallery',  'Published Gallery Albums',  $publicCount('gallery'),      'gallery.view',      '/admin/gallery/index.php',      'Live on the public site'],
-    ['downloads','Published Downloads',       $publicCount('downloads'),    'downloads.view',    '/admin/downloads/index.php',    'Live on the public site'],
-    ['achievements','Published Achievements', $publicCount('achievements'), 'achievements.view', '/admin/achievements/index.php', 'Live on the public site'],
+    ['news',     'Published News',   $publicCount('news'),                                    'news.view',      '/admin/news/index.php',     'Live on the public site', 'news'],
+    ['events',   'Upcoming Events',  $publicCount('events', ' AND t.event_date >= CURDATE()'), 'events.view',    '/admin/events/index.php?when=upcoming', 'From today onward', 'calendar'],
+    ['notices',  'Active Notices',   $publicCount('notices'),                                 'notices.view',   '/admin/notices/index.php',  'Published and not expired', 'bell'],
+    ['circulars','Recent Circulars', $publicCount('circulars', ' AND t.published_at >= DATE_SUB(NOW(), INTERVAL 30 DAY)'), 'circulars.view', '/admin/circulars/index.php', 'Published in the last 30 days', 'doc'],
+    ['gallery',  'Published Gallery Albums',  $publicCount('gallery'),      'gallery.view',      '/admin/gallery/index.php',      'Live on the public site', 'image'],
+    ['downloads','Published Downloads',       $publicCount('downloads'),    'downloads.view',    '/admin/downloads/index.php',    'Live on the public site', 'download'],
+    ['achievements','Published Achievements', $publicCount('achievements'), 'achievements.view', '/admin/achievements/index.php', 'Live on the public site', 'trophy'],
 ];
-echo '<div class="adm-card" id="content-modules"><h2>Website content</h2>'
-   . '<div class="adm-grid adm-grid--4">';
-foreach ($moduleCards as [$m, $label, $n, $perm, $link, $note]) {
-    echo '<div class="adm-card adm-stat" id="' . e($m) . '">'
+echo '<section class="adm-card" id="content-modules" aria-labelledby="content-modules-h">'
+   . '<div class="adm-sect__head"><h2 id="content-modules-h">Website content</h2>'
+   . '<p class="adm-sect__hint">Exactly what visitors can see on the public site right now</p></div>'
+   . '<div class="adm-grid adm-grid--4 adm-modgrid">';
+foreach ($moduleCards as [$m, $label, $n, $perm, $link, $note, $icon]) {
+    echo '<div class="adm-card adm-stat adm-mod" id="' . e($m) . '">'
+       . '<span class="adm-stat__ic" aria-hidden="true">' . $ic($icon) . '</span>'
+       . '<span class="adm-stat__body">'
        . '<span class="adm-stat__n">' . (int) $n . '</span>'
        . '<span class="adm-stat__l">' . e($label) . '</span>'
        . '<span class="adm-stat__note">' . e($note) . '</span>'
-       . (can($perm) ? '<a class="adm-stat__link" href="' . e_url($link) . '">Manage</a>' : '')
+       . '</span>'
+       . (can($perm) ? '<a class="adm-stat__link" href="' . e_url($link) . '">Manage ' . $ic('chevron') . '</a>' : '')
        . '</div>';
 }
-echo '</div></div>';
+echo '</div></section>';
 
-echo '<div class="adm-grid adm-grid--2">';
+echo '<div class="adm-grid adm-grid--dash">';
 
 /* ---------- recent activity from the Stage 8 audit log (brief §9) ---------- */
-echo '<div class="adm-card adm-activity" id="recent-activity">';
+echo '<section class="adm-card adm-activity" id="recent-activity" aria-labelledby="recent-activity-h">';
 echo adm_page_header([
     'title' => 'Recent activity',
     'primary_action' => can('audit.view')
@@ -120,30 +152,18 @@ if (can('audit.view')) {
 } else {
     echo adm_empty_state('Activity restricted', 'Audit details are limited to roles holding the audit.view permission.');
 }
-echo '</div>';
+echo '</section>';
 
 /* ---------- enquiries: nothing exists yet, say so ---------- */
-echo '<div class="adm-card" id="contact-enquiries"><h2>Recent enquiries</h2>'
+echo '<section class="adm-card" id="contact-enquiries" aria-labelledby="contact-enquiries-h">'
+   . '<div class="adm-sect__head"><h2 id="contact-enquiries-h">Recent enquiries</h2></div>'
    . adm_empty_state(
         'Module not yet configured',
         'Admission and contact enquiries will appear here once the enquiry tables are connected in a later stage. Nothing is shown until real data exists.',
         'mail')
-   . '</div>';
+   . '</section>';
 echo '</div>';
 
-/* ---------- quick actions (brief §10): no fake CRUD ---------- */
-echo '<div class="adm-card"><h2>Quick actions</h2><div class="adm-actions adm-quick">';
-$soon = fn(string $label) => '<button class="adm-btn adm-btn--ghost adm-btn--soon" type="button" disabled>'
-    . $label . '<span class="adm-btn__soon">Available in upcoming CMS module</span></button>';
-if (can('news.create'))     echo '<a class="adm-btn" href="/admin/news/create.php">Create News</a>';
-if (can('events.create'))   echo '<a class="adm-btn" href="/admin/events/create.php">Create Event</a>';
-if (can('notices.create'))  echo '<a class="adm-btn" href="/admin/notices/create.php">Create Notice</a>';
-if (can('circulars.create')) echo '<a class="adm-btn" href="/admin/circulars/create.php">Create Circular</a>';
-if (can('downloads.create')) echo '<a class="adm-btn" href="/admin/downloads/create.php">Upload Document</a>';
-if (can('admissions.view')) echo $soon('View Enquiries');
-if (can('users.create'))    echo '<a class="adm-btn" href="/admin/users/create.php">Add user</a>';
-if (can('settings.manage')) echo '<a class="adm-btn adm-btn--ghost" href="/admin/settings/index.php">Site settings</a>';
-echo '<a class="adm-btn adm-btn--ghost" href="/admin/profile.php">My profile</a>';
-echo '</div></div>';
+echo '</div>'; /* /.adm-stack */
 
 admin_page_end();
