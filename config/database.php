@@ -23,6 +23,10 @@ function db(): PDO {
             PDO::ATTR_EMULATE_PREPARES   => false,   // real server-side prepares
             PDO::ATTR_STRINGIFY_FETCHES  => false,
         ]);
+        /* Keep SQL NOW()/CURDATE() in the application timezone (Asia/Kolkata)
+           so date-boundary comparisons (notice expiry, event ordering,
+           sitemap visibility) agree with PHP-generated timestamps. */
+        $pdo->exec("SET time_zone = '" . date('P') . "'");
     } catch (PDOException $e) {
         // Never leak DSN/credentials: PDOException message contains none here.
         app_fail($e, 'db-connect');

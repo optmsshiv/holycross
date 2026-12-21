@@ -16,7 +16,7 @@
 (function () {
   "use strict";
   var D = window.HCGS_UPD || {};
-  var ROOT = { "0": "", "1": "../", "2": "../../" }[document.body.getAttribute("data-depth") || "0"] || "";
+  var ROOT = { "0": "", "1": "../", "2": "../../", "3": "../../../" }[document.body.getAttribute("data-depth") || "0"] || "";
   var REDUCED = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   function esc(s) {
@@ -47,6 +47,33 @@
   function statusBadge(st) {
     var s = STATUS[st] || ["[Status]", "badge--done"];
     return '<span class="badge ' + s[1] + '">' + esc(s[0]) + "</span>";
+  }
+
+  /* Stage 12 · Step 3: pager builder.
+     mode "links"  -> real anchors to server-rendered /{module}/page/N/ (crawlable)
+     mode "buttons"-> client-side [data-pgn] buttons (used while filters are active) */
+  function pagerHtml(moduleName, mode, page, total) {
+    var prevIc = '<svg aria-hidden="true"><use href="#i-arrow-right" style="transform:rotate(180deg)"/></svg>';
+    var nextIc = '<svg aria-hidden="true"><use href="#i-arrow-right"/></svg>';
+    function href(n) { return n <= 1 ? ROOT + moduleName + "/" : ROOT + moduleName + "/page/" + n + "/"; }
+    var h = "", n;
+    if (mode === "links") {
+      h += page > 1 ? '<a class="pgn__btn" href="' + href(page - 1) + '" aria-label="Previous page">' + prevIc + " Previous</a>"
+                    : '<button class="pgn__btn" disabled aria-label="Previous page">' + prevIc + " Previous</button>";
+      for (n = 1; n <= total; n++) {
+        h += n === page ? '<span class="pgn__btn is-current" aria-current="page">' + n + "</span>"
+                        : '<a class="pgn__btn" href="' + href(n) + '" aria-label="Page ' + n + '">' + n + "</a>";
+      }
+      h += page < total ? '<a class="pgn__btn" href="' + href(page + 1) + '" aria-label="Next page">Next ' + nextIc + "</a>"
+                        : '<button class="pgn__btn" disabled aria-label="Next page">Next ' + nextIc + "</button>";
+    } else {
+      h += '<button class="pgn__btn" data-pgn="prev" aria-label="Previous page"' + (page === 1 ? " disabled" : "") + ">" + prevIc + " Previous</button>";
+      for (n = 1; n <= total; n++) {
+        h += '<button class="pgn__btn' + (n === page ? " is-current" : "") + '" data-pgn="' + n + '" aria-label="Page ' + n + '"' + (n === page ? ' aria-current="page"' : "") + ">" + n + "</button>";
+      }
+      h += '<button class="pgn__btn" data-pgn="next" aria-label="Next page"' + (page === total ? " disabled" : "") + ">Next " + nextIc + "</button>";
+    }
+    return h;
   }
 
   /* =========================================================
@@ -234,21 +261,13 @@
     var feat = $("newsFeat"), rows = $("newsRows"), archive = $("newsArchive"), pgnEl = $("newsPgn");
     if (!archive) return;
     var items = D.news || [];
-    var PAGE = 5, page = 1;
+    var LP = window.HCGS_LISTPAGE && window.HCGS_LISTPAGE.module === "news" ? window.HCGS_LISTPAGE : null;
+    var PAGE = 5, page = LP ? (LP.page || 1) : 1, filtered = false;
 
     function renderPgn() {
+      if (!pgnEl) return;
       var total = Math.max(1, Math.ceil(items.length / PAGE));
-      if (pgnEl) {
-        var btns = pgnEl.querySelectorAll("[data-pgn]");
-        btns.forEach(function (b) {
-          var v = b.getAttribute("data-pgn"), on;
-          if (v === "prev") { b.disabled = page === 1; on = false; }
-          else if (v === "next") { b.disabled = page === total; on = false; }
-          else { on = Number(v) === page; }
-          b.classList.toggle("is-current", !!on);
-          if (on) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current");
-        });
-      }
+      pgnEl.innerHTML = pagerHtml("news", filtered ? "buttons" : "links", page, total);
     }
     function renderList() {
       var slice = items.slice((page - 1) * PAGE, page * PAGE);
@@ -274,6 +293,7 @@
         items = (D.news || []).filter(function (it) {
           return (!cat || it.category === cat) && (!yr || String(it.published_date).indexOf(yr) > -1) && matchQ(it, r.q, ["title", "excerpt", "category"]);
         });
+        filtered = !!(cat || yr || r.q);
         page = 1; renderList(); setCount("newsf-count", items.length, "story");
       }
     });
@@ -332,17 +352,12 @@
     var board = $("noBoard"), pgnEl = $("noPgn");
     if (!board) return;
     var items = D.notices || [];
-    var PAGE = 6, page = 1;
+    var LP = window.HCGS_LISTPAGE && window.HCGS_LISTPAGE.module === "notices" ? window.HCGS_LISTPAGE : null;
+    var PAGE = 6, page = LP ? (LP.page || 1) : 1, filtered = false;
     function renderPgn() {
       if (!pgnEl) return;
       var total = Math.max(1, Math.ceil(items.length / PAGE));
-      pgnEl.querySelectorAll("[data-pgn]").forEach(function (b) {
-        var v = b.getAttribute("data-pgn"), on = false;
-        if (v === "prev") b.disabled = page === 1;
-        else if (v === "next") b.disabled = page === total;
-        else { on = Number(v) === page; b.classList.toggle("is-current", on); }
-        if (on) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current");
-      });
+      pgnEl.innerHTML = pagerHtml("notices", filtered ? "buttons" : "links", page, total);
     }
     function renderList() {
       board.innerHTML = items.slice((page - 1) * PAGE, page * PAGE).map(noticeRow).join("\n");
@@ -365,6 +380,7 @@
                  (!r.vals[1] || String(it.published_date).indexOf(r.vals[1]) > -1) &&
                  matchQ(it, r.q, ["title", "excerpt", "category"]);
         });
+        filtered = !!(r.vals[0] || r.vals[1] || r.q);
         page = 1; renderList();
       }
     });

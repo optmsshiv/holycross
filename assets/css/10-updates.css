@@ -437,6 +437,7 @@
   transition: background .25s var(--ease), color .25s var(--ease), border-color .25s var(--ease);
 }
 .pgn__btn svg { width: 14px; height: 14px; }
+a.pgn__btn { text-decoration: none; }
 .pgn__btn:hover:not(:disabled):not(.is-current) { background: var(--clr-teal-06); }
 .pgn__btn.is-current { background: var(--clr-teal); border-color: var(--clr-teal); color: var(--clr-white); cursor: default; }
 .pgn__btn:disabled { opacity: .4; cursor: default; }

@@ -9,6 +9,12 @@
 <IfModule mod_rewrite.c>
     RewriteEngine On
 
+    # Server-rendered list pagination (Stage 12): /news/page/N/ /notices/page/N/
+    RewriteRule ^(news|notices)/page/[0-9]{1,4}/?$ scripts/serve_list_page.php [L]
+
+    # Dynamic sitemap (Stage 12): generated from published DB content
+    RewriteRule ^sitemap\.xml$ scripts/serve_sitemap.php [L]
+
     # Uploaded media: served by a hardened script from var/uploads (outside docroot)
     RewriteCond %{REQUEST_URI} ^/media/
     RewriteRule ^ scripts/serve_media.php [L]
