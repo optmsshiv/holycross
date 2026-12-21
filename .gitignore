@@ -1,3 +1,4 @@
 
 # local environment (never commit)
 .env
+.env.example
