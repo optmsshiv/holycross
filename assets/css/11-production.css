@@ -1,0 +1,60 @@
+/* =============================================================
+   HOLY CROSS GIRLS SCHOOL - LAYER 11: PRODUCTION POLISH (S7)
+   Print usability, focus-safe motion remnants, misc refinements.
+   No new palette, no new components.
+   ============================================================= */
+
+/* ------------------------------------------------------------
+   PRINT - disclosure, notices, circulars, fees, documents read
+   as documents; chrome, tools and dark bands collapse.
+   ------------------------------------------------------------ */
+@media print {
+  .site-header, .drawer, .to-top, .fbar, .pgn, .loadmore, .lb,
+  .adm-cta, .admissions-band, .rel, .err-state__actions,
+  .skip-link, .notice-row__dl, .doc-action, .btn { display: none !important; }
+  body { background: #fff; color: #000; font-size: 12pt; }
+  .page-hero, .hp-section, .un-section { padding: 12pt 0 !important; background: #fff !important; color: #000; }
+  .page-hero__title, .sec-head h2, h1, h2, h3 { color: #000 !important; }
+  .page-hero__media, .page-hero__veil, .un-feat__media img, .lb { display: none !important; }
+  .container { width: 100%; max-width: none; padding: 0; }
+  .fee-table, .un-board, .un-circ, .un-dl-list, .un-detail__figure { border: 1pt solid #444; }
+  .fee-table thead { display: table-header-group; }
+  .fee-table tr, .fee-table td, .fee-table th { background: #fff !important; color: #000 !important; border-bottom: 0.5pt solid #999; }
+  .un-detail__figcap, .notice-row__meta, .doc-meta { color: #333 !important; }
+  a { color: #000; text-decoration: underline; }
+  .eyebrow { color: #333 !important; }
+}
+
+/* ------------------------------------------------------------
+   FOCUS REFINEMENT - consistent visible ring everywhere
+   ------------------------------------------------------------ */
+:focus-visible { outline: 2px solid var(--clr-gold); outline-offset: 2px; }
+.btn:focus-visible, .pgn__btn:focus-visible, .lb__btn:focus-visible {
+  outline: 2px solid var(--clr-teal); outline-offset: 2px;
+}
+.page-hero a:focus-visible, .admissions-band a:focus-visible, .un-ev-feat a:focus-visible,
+.un-alb-feat a:focus-visible, .site-footer a:focus-visible, .drawer a:focus-visible {
+  outline-color: var(--clr-gold);
+}
+
+/* footer social placeholders: honest non-links until profiles are confirmed */
+.footer-social .soc-ph {
+  width: 38px; height: 38px;
+  display: grid; place-items: center;
+  border: 1px solid var(--line-ivory);
+  border-radius: 50%;
+  color: var(--ivory-80);
+  opacity: .55; cursor: default; position: relative;
+}
+.notice-row__dl--ph { pointer-events: none; opacity: .45; cursor: default; }
+
+/* inline text buttons: comfortable touch target without changing look */
+.btn--text { padding-top: 8px; padding-bottom: 8px; min-height: 36px; }
+
+/* grid rows own their vertical rhythm - sibling margin is for stacked fields */
+.form-row .field + .field, .form-row--3 .field + .field { margin-top: 0; }
+
+/* disclosure info tables: the row title carries the item - no duplicate label */
+@media (max-width: 780px) {
+  .fee-table--info td:first-child::before { display: none; }
+}

@@ -1,0 +1,7 @@
+User-agent: *
+Allow: /
+Disallow: /assets/js/data/
+Disallow: /api/
+Disallow: /admin/
+
+Sitemap: https://www.holycrossgirls.example/sitemap.xml

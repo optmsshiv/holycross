@@ -1,0 +1,8 @@
+/* =============================================================
+   FONTS — self-hosted variable fonts (latin subset)
+   Playfair Display 400-900 · Inter 100-900
+   ============================================================= */
+@font-face{font-family:'Playfair Display';font-style:normal;font-weight:100 900;font-display:swap;src:url('../fonts/playfair-var.woff2') format('woff2-variations')}
+@font-face{font-family:'Playfair Display';font-style:italic;font-weight:100 900;font-display:swap;src:url('../fonts/playfair-italic-var.woff2') format('woff2-variations')}
+@font-face{font-family:'Inter';font-style:normal;font-weight:100 900;font-display:swap;src:url('../fonts/inter-var.woff2') format('woff2-variations')}
+@font-face{font-family:'Inter';font-style:italic;font-weight:100 900;font-display:swap;src:url('../fonts/inter-italic-var.woff2') format('woff2-variations')}

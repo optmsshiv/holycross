@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMid slice" role="img">
+<defs>
+<linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F1EDE2"/><stop offset=".55" stop-color="#E7E0CF"/><stop offset="1" stop-color="#F1EDE2"/></linearGradient>
+<pattern id="t" width="14" height="14" patternUnits="userSpaceOnUse" patternTransform="rotate(135)"><rect width="14" height="14" fill="none"/><rect width="1" height="14" fill="rgba(23,37,42,.05)"/></pattern>
+</defs>
+<rect width="1600" height="1000" fill="url(#g)"/>
+<rect width="1600" height="1000" fill="url(#t)"/>
+<rect x="16" y="16" width="1568" height="968" fill="none" stroke="rgba(23,37,42,.10)" stroke-width="1"/>
+<g transform="translate(783.0,457.0) scale(1.4166666666666667)"><path d="M4.2 8h2.9l1.9-2.8h6l1.9 2.8h2.9a.9.9 0 0 1 .9.9v9.3a.9.9 0 0 1-.9.9H4.2a.9.9 0 0 1-.9-.9V8.9a.9.9 0 0 1 .9-.9Z" fill="none" stroke="rgba(138,101,44),.6)" stroke-width="1.5" stroke-linejoin="round"/><circle cx="12" cy="13.4" r="3.1" fill="none" stroke="rgba(138,101,44),.6)" stroke-width="1.5"/></g>
+<rect x="778.0" y="522.0" width="44" height="2" fill="rgba(198,161,91,.8)"/>
+<text x="800.0" y="550.0" text-anchor="middle" font-family="Georgia, serif" font-size="15" letter-spacing="2.6" fill="rgba(23,37,42,.5)">NEWS PHOTOGRAPH</text>
+<text x="800.0" y="570.0" text-anchor="middle" font-family="Menlo, monospace" font-size="11.5" letter-spacing="1" fill="rgba(23,37,42,.34)">placeholder · 1600×1000 · 16:10</text>
+</svg>

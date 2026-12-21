@@ -1,0 +1,183 @@
+/* =============================================================
+   07 · BRAND ELEMENTS & DOC EXTRAS
+   ============================================================= */
+
+/* ------------------------------------------------------------
+   CREST variants (drive the <use> symbol through CSS variables)
+   ------------------------------------------------------------ */
+.crest {
+  --crest-line: #C6A15B;
+  --crest-line-dim: rgba(198, 161, 91, .45);
+  --crest-emblem: #C6A15B;
+  --crest-fill: none;
+  display: block;
+  flex: none;
+}
+.crest--solid {
+  --crest-fill: #0F4C4C;
+  --crest-line-dim: rgba(247, 244, 237, .3);
+}
+.crest--ivory {
+  --crest-line: rgba(247, 244, 237, .92);
+  --crest-line-dim: rgba(247, 244, 237, .32);
+  --crest-emblem: #C6A15B;
+}
+.crest--muted {
+  --crest-line: currentColor;
+  --crest-line-dim: currentColor;
+  --crest-emblem: currentColor;
+}
+
+/* ------------------------------------------------------------
+   WORDMARK LOCKUPS
+   ------------------------------------------------------------ */
+.lockup { display: inline-flex; align-items: center; gap: 16px; }
+.lockup__text { display: flex; flex-direction: column; }
+.lockup__name {
+  font-family: var(--font-serif);
+  font-size: 26px;
+  font-weight: var(--fw-serif-6);
+  letter-spacing: .01em;
+  line-height: 1.05;
+  color: var(--clr-charcoal);
+}
+.lockup__sub {
+  font-family: var(--font-sans);
+  font-size: 10px;
+  font-weight: var(--fw-sans-7);
+  letter-spacing: .3em;
+  text-transform: uppercase;
+  color: var(--clr-gold-ink);
+  margin-top: 6px;
+}
+.lockup--ivory .lockup__name { color: var(--clr-white); }
+.lockup--ivory .lockup__sub { color: rgba(247, 244, 237, .78); }
+.lockup--stacked { flex-direction: column; gap: 16px; }
+
+/* ------------------------------------------------------------
+   DOC SIDEBAR — close button (mobile only)
+   ------------------------------------------------------------ */
+.doc-sidebar__close {
+  display: none;
+  margin-left: auto;
+  width: 36px; height: 36px;
+  place-items: center;
+  border: 1px solid var(--line-strong);
+  border-radius: 7px;
+  color: var(--clr-charcoal);
+}
+.doc-sidebar__close svg { width: 15px; height: 15px; }
+@media (max-width: 1100px) {
+  .doc-sidebar__close { display: grid; }
+}
+
+/* ------------------------------------------------------------
+   ICON GRID (showcase)
+   ------------------------------------------------------------ */
+.icon-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(104px, 1fr));
+  gap: 10px;
+}
+.icon-tile {
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 16px 8px 12px;
+  display: grid;
+  place-items: center;
+  gap: 9px;
+  transition: border-color var(--t-fast) ease, background var(--t-fast) ease, transform var(--t-base) var(--ease);
+}
+.icon-tile svg { width: 22px; height: 22px; color: var(--ink-72); transition: color var(--t-fast) ease; }
+.icon-tile span {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  color: var(--ink-45);
+  letter-spacing: .02em;
+}
+.icon-tile:hover { border-color: rgba(23, 37, 42, .35); background: var(--clr-mist); transform: translateY(-2px); }
+.icon-tile:hover svg { color: var(--clr-teal); }
+
+/* ------------------------------------------------------------
+   NAV UNDERLINE DEMO LINK
+   ------------------------------------------------------------ */
+.ulink {
+  position: relative;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--clr-charcoal);
+  padding: 10px 2px;
+}
+.ulink::after {
+  content: "";
+  position: absolute;
+  left: 2px; right: 2px; bottom: 4px;
+  height: 1.5px;
+  background: var(--clr-gold);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform var(--t-base) var(--ease);
+}
+.ulink:hover::after, .ulink:focus-visible::after { transform: scaleX(1); }
+
+/* ------------------------------------------------------------
+   MOTION DEMO BOX
+   ------------------------------------------------------------ */
+.motion-box {
+  width: 96px; height: 56px;
+  background: var(--clr-teal-06);
+  border: 1px solid var(--clr-teal-16);
+  border-radius: 8px;
+  display: grid;
+  place-items: center;
+  font-family: var(--font-serif);
+  font-size: 18px;
+  color: var(--clr-teal);
+}
+
+/* ------------------------------------------------------------
+   HEADER CTA — base + per-surface states
+   ------------------------------------------------------------ */
+.btn--nav-cta { height: 40px; padding: 0 20px; font-size: 13px; }
+
+.demo-header .btn--nav-cta {
+  background: transparent;
+  border-color: rgba(247, 244, 237, .45);
+  color: var(--clr-white);
+}
+.demo-header .btn--nav-cta:hover { border-color: var(--clr-gold); color: var(--clr-gold); }
+.demo-header.is-solid .btn--nav-cta {
+  background: var(--clr-teal);
+  border-color: var(--clr-teal);
+  color: var(--clr-white);
+}
+.demo-header.is-solid .btn--nav-cta:hover { background: var(--clr-teal-dark); border-color: var(--clr-teal-dark); color: var(--clr-white); }
+
+/* Demo header collapses to a burger based on its own frame width
+   (container query — the honest test, independent of viewport) */
+.frame { container-type: inline-size; container-name: frame; }
+@container frame (max-width: 1180px) {
+  .demo-header .nav,
+  .demo-header .header-actions .btn--nav-cta { display: none; }
+  .demo-header .header-burger {
+    display: inline-grid;
+    place-items: center;
+    width: 40px; height: 40px;
+    border: 1px solid currentColor;
+    border-radius: 6px;
+    opacity: .85;
+  }
+  .demo-header .header-burger svg { width: 17px; height: 17px; }
+}
+
+/* ------------------------------------------------------------
+   SMALL-SCREEN POLISH
+   ------------------------------------------------------------ */
+@media (max-width: 640px) {
+  .doc-hero { padding-top: 108px; }
+  .doc-hero__meta span { padding: 6px 11px; font-size: 10.5px; }
+  .brand__name { font-size: 16.5px; }
+  .brand__sub { letter-spacing: .22em; }
+  .img-feature__panel { box-shadow: var(--shadow-sm); }
+  .type-row__spec { margin-top: 2px; }
+}
