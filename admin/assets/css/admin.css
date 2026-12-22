@@ -246,7 +246,19 @@ body.adm-noscroll { overflow: hidden; }
 /* ---------------- buttons: "soon" variant ---------------- */
 .adm-btn--soon { position: relative; flex-direction: column; align-items: flex-start; gap: 2px; padding: 8px 16px; }
 .adm-btn__soon { font-size: 10.5px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: var(--gold); }
-.adm-btn.is-loading { opacity: .7; pointer-events: none; }
+.adm-btn.is-loading { position: relative; color: transparent !important; pointer-events: none; }
+.adm-btn.is-loading::after {
+  content: ""; position: absolute; top: 50%; left: 50%; width: 18px; height: 18px;
+  margin: -9px 0 0 -9px; border: 2px solid rgba(255,255,255,.35); border-top-color: #fff;
+  border-radius: 50%; animation: adm-spin .7s linear infinite;
+}
+.adm-btn--ghost.is-loading::after { border-color: rgba(15,76,76,.25); border-top-color: var(--teal); }
+.adm-btn--danger.is-loading::after { border-color: rgba(163,58,58,.25); border-top-color: var(--err); }
+@keyframes adm-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) {
+  .adm-btn.is-loading::after { animation: adm-loadpulse 1.4s ease-in-out infinite; }
+}
+@keyframes adm-loadpulse { 0%, 100% { opacity: .35; } 50% { opacity: 1; } }
 
 /* ---------------- status badges (canonical set) ---------------- */
 .adm-badge--draft     { background: var(--powder); color: var(--muted); }

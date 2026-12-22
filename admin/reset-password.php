@@ -21,8 +21,8 @@ if (!$tokenOk) {
 } else {
     echo '<h1>Choose a new password</h1>'
        . '<p class="adm-auth__sub">' . e(password_policy_hint()) . '</p>';
-    echo '<div class="adm-form-msg adm-form-msg--err" data-form-msg hidden></div>';
     echo '<form data-api="/api/auth/reset-password.php" novalidate>';
+    echo '<div class="adm-form-msg adm-form-msg--err" data-form-msg hidden></div>';
     echo csrf_field();
     echo '<input type="hidden" name="token" value="' . e($token) . '">';
     echo adm_field('password', 'New password', 'password', '', true, password_policy_hint());

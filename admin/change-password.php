@@ -11,8 +11,8 @@ if ($force) {
 }
 echo '<div class="adm-card"><h2>Change your password</h2>'
    . '<p class="adm-hint">' . e(password_policy_hint()) . ' Other signed-in sessions will be closed.</p>'
+   . '<form data-api="/api/auth/change-password.php" novalidate">'
    . '<div class="adm-form-msg" data-form-msg hidden></div>'
-   . '<form data-api="/api/auth/change-password.php" novalidate>'
    . csrf_field()
    . adm_field('current_password', 'Current password', 'password', '', true)
    . adm_field('password', 'New password', 'password', '', true, password_policy_hint())

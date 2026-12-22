@@ -13,8 +13,8 @@ echo '<body class="adm adm--auth"><main id="main" class="adm-auth"><div class="a
 echo '<div class="adm-auth__brand"><span class="adm-side__crest" aria-hidden="true"></span>'
    . '<span>Holy Cross Girls School<small>Administration</small></span></div>';
 echo '<h1>Sign in</h1><p class="adm-auth__sub">Administration access is limited to authorised school staff.</p>';
-echo '<div class="adm-form-msg adm-form-msg--err" data-form-msg hidden></div>';
 echo '<form data-api="/api/auth/login.php" novalidate>';
+echo '<div class="adm-form-msg adm-form-msg--err" data-form-msg hidden></div>';
 echo csrf_field();
 echo adm_field('identifier', 'Email or username', 'text', '', true);
 echo adm_field('password', 'Password', 'password', '', true);

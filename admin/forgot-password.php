@@ -14,8 +14,8 @@ echo '<div class="adm-auth__brand"><span class="adm-side__crest" aria-hidden="tr
 echo '<h1>Reset your password</h1>'
    . '<p class="adm-auth__sub">Enter the email address of your account. If it matches an active account, '
    . 'a reset link will be sent. The link expires in one hour and can be used once.</p>';
-echo '<div class="adm-form-msg adm-form-msg--ok" data-form-msg hidden></div>';
 echo '<form data-api="/api/auth/forgot-password.php" data-reset-on-success novalidate>';
+echo '<div class="adm-form-msg adm-form-msg--ok" data-form-msg hidden></div>';
 echo csrf_field();
 echo adm_field('email', 'Email address', 'email', '', true);
 echo '<button class="adm-btn" type="submit">Send reset link</button>';

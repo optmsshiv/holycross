@@ -188,9 +188,14 @@
     var msgBox = form.querySelector("[data-form-msg]");
     if (msgBox) msgBox.hidden = true;
     form.querySelectorAll("[type=submit]").forEach(function (b) { b.disabled = true; b.classList.add("is-loading"); });
+    form.setAttribute("aria-busy", "true");
+    var unlockForm = function () {
+      form.removeAttribute("aria-busy");
+      form.querySelectorAll("[type=submit]").forEach(function (b) { b.disabled = false; b.classList.remove("is-loading"); });
+    };
     var submit = submitter || form.querySelector("[type=submit]");
     uploadFormFiles(form).then(function (uploadsOk) {
-    if (!uploadsOk) { form.querySelectorAll("[type=submit]").forEach(function (b) { b.disabled = false; b.classList.remove("is-loading"); }); return; }
+    if (!uploadsOk) { unlockForm(); return; }
     var data = {};
     new FormData(form).forEach(function (v, k) {
       if (k.endsWith("[]")) {
@@ -201,15 +206,21 @@
     });
     if (submitter && submitter.getAttribute("data-intent")) data.intent = submitter.getAttribute("data-intent");
     api(form.getAttribute("data-api"), { body: data }).then(function (res) {
-      form.querySelectorAll("[type=submit]").forEach(function (b) { b.disabled = false; b.classList.remove("is-loading"); });
       if (res.success) {
-        showToast("success", res.message || "Saved.");     /* only after server confirmation */
         var redirect = form.getAttribute("data-redirect") || (res.data && res.data.redirect) || null;
-        if (redirect) { setTimeout(function () { window.location.href = redirect; }, 450); return; }
+        if (redirect) {
+          /* keep the spinner spinning until the browser actually navigates */
+          showToast("success", res.message || "Saved.");     /* only after server confirmation */
+          setTimeout(function () { window.location.href = redirect; }, 450);
+          return;
+        }
+        unlockForm();
+        showToast("success", res.message || "Saved.");     /* only after server confirmation */
         if (msgBox) { msgBox.className = "adm-form-msg adm-form-msg--ok"; msgBox.textContent = res.message; msgBox.hidden = false; }
         if (form.hasAttribute("data-reset-on-success")) form.reset();
         return;
       }
+      unlockForm();
       showToast("error", res.message || "The server rejected the request.");
       if (msgBox) { msgBox.className = "adm-form-msg adm-form-msg--err"; msgBox.textContent = res.message; msgBox.hidden = false; }
       if (res.errors) Object.keys(res.errors).forEach(function (k) { fieldError(form, k, res.errors[k]); });
