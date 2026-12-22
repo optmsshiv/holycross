@@ -32,8 +32,9 @@ echo '<section class="adm-card adm-quickbar" aria-labelledby="quick-actions-h"><
    . '<h2 id="quick-actions-h">Quick actions</h2>'
    . '<p class="adm-quickbar__hint">Jump straight into your most common tasks</p></div>'
    . '<div class="adm-actions adm-quick">';
-$soon = fn(string $label, string $icon) => '<button class="adm-btn adm-btn--ghost adm-btn--soon" type="button" disabled>'
-    . $ic($icon) . $label . '<span class="adm-btn__soon">Available in upcoming CMS module</span></button>';
+$soon = fn(string $label, string $icon) => '<button class="adm-btn adm-btn--ghost adm-btn--soon" type="button" disabled'
+    . ' title="Available in upcoming CMS module">'
+    . $ic($icon) . $label . '<span class="sr-only"> — available in upcoming CMS module</span></button>';
 if (can('news.create'))     echo '<a class="adm-btn" href="/admin/news/create.php">' . $ic('news') . 'Create News</a>';
 if (can('events.create'))   echo '<a class="adm-btn" href="/admin/events/create.php">' . $ic('calendar') . 'Create Event</a>';
 if (can('notices.create'))  echo '<a class="adm-btn" href="/admin/notices/create.php">' . $ic('bell') . 'Create Notice</a>';
