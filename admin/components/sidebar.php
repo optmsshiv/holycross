@@ -31,6 +31,7 @@ function admin_menu(): array {
             ['/admin/gallery/index.php',      'Gallery',      'gallery.view',      'image',    false],
             ['/admin/downloads/index.php',    'Downloads',    'downloads.view',    'download', false],
             ['/admin/achievements/index.php', 'Achievements', 'achievements.view', 'trophy',   false],
+            ['/admin/media/index.php',          'Media Library', 'media.view',       'media',    false],
         ],
         'School' => [
             [$pending('academics'),      'Academics',      'academics.view',      'book',    true],

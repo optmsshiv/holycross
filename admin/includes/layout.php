@@ -103,6 +103,7 @@ function admin_sprite(): string {
         . $s('doc', '<path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4"/><path d="M9 12h6M9 16h6"/>')
         . $s('image', '<rect x="3" y="4" width="18" height="16" rx="1"/><circle cx="9" cy="10" r="2"/><path d="M4 18l5-4 4 3 3-2 4 4"/>')
         . $s('download', '<path d="M12 4v10M8 11l4 4 4-4M5 19h14"/>')
+        . $s('media', '<rect x="3" y="7" width="14" height="13" rx="1"/><path d="M7 7V4h14v13h-3"/><circle cx="8" cy="12" r="1.7"/><path d="M4 17.5l4-3.2 3 2.4 3-2.2 3 3"/>')
         . $s('trophy', '<path d="M8 4h8v5a4 4 0 0 1-8 0z"/><path d="M8 5H5v2a3 3 0 0 0 3 3M16 5h3v2a3 3 0 0 1-3 3"/><path d="M12 13v4M9 20h6"/>')
         . $s('book', '<path d="M12 6C10 4.5 7 4 4 4v15c3 0 6 .5 8 2 2-1.5 5-2 8-2V4c-3 0-6 .5-8 2z"/><path d="M12 6v15"/>')
         . $s('faculty', '<circle cx="12" cy="8" r="3.5"/><path d="M5 20a7 7 0 0 1 14 0"/>')

@@ -71,7 +71,9 @@ INSERT INTO permissions (slug, module, action, description) VALUES
  ('roles.manage','roles','manage','Create roles and assign permissions'),
  ('audit.view','audit','view','View audit logs (includes IP and user agent)'),
  ('settings.view','settings','view','View site settings'),
- ('settings.manage','settings','manage','Change site and security settings');
+ ('settings.manage','settings','manage','Change site and security settings'),
+ ('media.view','media','view','Browse the media library'),
+ ('media.delete','media','delete','Delete orphaned media files');
 
 -- Super Admin: everything
 INSERT INTO role_permissions (role_id, permission_id)
@@ -90,7 +92,7 @@ WHERE r.name = 'Content Manager'
   AND ( (p.module IN ('news','events','notices','circulars','gallery','gallery_images','downloads','achievements')
          AND p.action IN ('view','create','edit','publish'))
      OR p.slug IN ('dashboard.view','academics.view','faculty.view','infrastructure.view',
-                   'admissions.view','cbse.view','contact.view','contact.manage') );
+                   'admissions.view','cbse.view','contact.view','contact.manage','media.view') );
 
 -- Editor: content create/edit only (no delete, no publish)
 INSERT INTO role_permissions (role_id, permission_id)
