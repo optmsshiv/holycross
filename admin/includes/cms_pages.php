@@ -246,6 +246,7 @@ function cms_render_form(string $module, ?int $id): void {
             'status' => $status, 'publish_date' => cms_dt_local($row['published_at'] ?? null),
             'category' => (string) $v('category'),
             'seo_title' => (string) $v('seo_title'), 'seo_description' => (string) $v('seo_description'),
+            'featured_image' => (string) $v('featured_image'),
         ], ['categories' => array_combine($mod['categories'], $mod['categories']), 'status_opts' => $statusOpts]);
         cms_image_hidden($module, $row);
     } elseif ($module === 'events') {
@@ -254,7 +255,7 @@ function cms_render_form(string $module, ?int $id): void {
            . cms_slug_field((string) $v('slug'))
            . adm_textarea_field('short_description', 'Short description', (string) $v('short_description'), false, 'One line for listing cards.', 2)
            . adm_textarea_field('content', 'Content', (string) $v('content'), false, 'Full event details. Basic formatting (bold, italic, links, lists) is allowed and sanitized.', 10)
-           . adm_upload_field('featured_image', 'Featured image', '', 'image/jpeg,image/png,image/webp')
+           . adm_upload_field('featured_image', 'Featured image', '', 'image/jpeg,image/png,image/webp', (string) $v('featured_image'))
            . '</div><aside class="adm-editor__side" aria-label="Event settings">'
            . '<div class="adm-card adm-editor__panel"><h3>Schedule</h3>'
            . adm_field('event_date', 'Event date', 'date', (string) $v('event_date'), true)
@@ -274,7 +275,7 @@ function cms_render_form(string $module, ?int $id): void {
            . adm_field('title', 'Title', 'text', (string) $v('title'), true)
            . adm_textarea_field('content', 'Content', (string) $v('content'), true, 'The notice text. Basic formatting is allowed and sanitized.', 10)
            . adm_upload_field('attachment', 'Attachment', 'PDF, DOC, DOCX, JPG, JPEG or PNG — max 10 MB.',
-                '.pdf,.doc,.docx,image/jpeg,image/png')
+                '.pdf,.doc,.docx,image/jpeg,image/png', (string) $v('attachment'), (string) $v('attachment_name'))
            . '</div><aside class="adm-editor__side" aria-label="Notice settings">'
            . '<div class="adm-card adm-editor__panel"><h3>Classification</h3>'
            . adm_select_field('notice_type', 'Notice type', array_combine(notice_types(), notice_types()), (string) ($v('notice_type') ?: 'General'), true, 'Important notices are pinned on the public board.')
@@ -293,7 +294,7 @@ function cms_render_form(string $module, ?int $id): void {
            . adm_field('description', 'Description', 'text', (string) $v('description'), false, 'One line shown in the public circular list.')
            . adm_textarea_field('content', 'Content', (string) $v('content'), false, 'Full circular text. Basic formatting is allowed and sanitized.', 10)
            . adm_upload_field('attachment', 'Attachment', 'PDF, DOC, DOCX, JPG, JPEG or PNG — max 10 MB.',
-                '.pdf,.doc,.docx,image/jpeg,image/png')
+                '.pdf,.doc,.docx,image/jpeg,image/png', (string) $v('attachment'), (string) $v('attachment_name'))
            . '</div><aside class="adm-editor__side" aria-label="Circular settings">'
            . '<div class="adm-card adm-editor__panel"><h3>Issuing</h3>'
            . adm_field('issued_date', 'Issued date', 'date', (string) $v('issued_date'), true)
@@ -310,7 +311,7 @@ function cms_render_form(string $module, ?int $id): void {
            . adm_field('title', 'Album title', 'text', (string) $v('title'), true)
            . cms_slug_field((string) $v('slug'))
            . adm_textarea_field('description', 'Description', (string) $v('description'), false, 'Shown on the album page and in the public grid.', 3)
-           . adm_upload_field('cover_image', 'Cover image', 'JPG, PNG or WebP — max 5 MB. Shown in the public album grid.', 'image/jpeg,image/png,image/webp')
+           . adm_upload_field('cover_image', 'Cover image', 'JPG, PNG or WebP — max 5 MB. Shown in the public album grid.', 'image/jpeg,image/png,image/webp', (string) $v('cover_image'))
            . '</div><aside class="adm-editor__side" aria-label="Album settings">'
            . '<div class="adm-card adm-editor__panel"><h3>Classification</h3>'
            . adm_select_field('category', 'Category', ['' => 'Choose…'] + array_combine($mod['categories'], $mod['categories']), (string) $v('category'))
@@ -328,7 +329,8 @@ function cms_render_form(string $module, ?int $id): void {
            . cms_slug_field((string) $v('slug'))
            . adm_textarea_field('description', 'Description', (string) $v('description'), false, 'One or two lines shown in the public download list.', 3)
            . adm_upload_field('file_path', 'Document file', 'PDF, DOC, DOCX, XLS or XLSX — max 10 MB. The file type and size are detected automatically.',
-                '.pdf,.doc,.docx,.xls,.xlsx,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/vnd.ms-excel,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet')
+                '.pdf,.doc,.docx,.xls,.xlsx,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/vnd.ms-excel,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+                (string) $v('file_path'), (string) $v('original_filename'))
            . '</div><aside class="adm-editor__side" aria-label="Document settings">'
            . '<div class="adm-card adm-editor__panel"><h3>Classification</h3>'
            . adm_select_field('category', 'Category', ['' => 'Choose…'] + array_combine($mod['categories'], $mod['categories']), (string) $v('category'))
@@ -345,7 +347,7 @@ function cms_render_form(string $module, ?int $id): void {
            . cms_slug_field((string) $v('slug'))
            . adm_textarea_field('description', 'Short description', (string) $v('description'), false, 'One line for the public cards.', 2)
            . adm_textarea_field('content', 'Content', (string) $v('content'), false, 'Full story. Basic formatting (bold, italic, links, lists) is allowed and sanitized.', 10)
-           . adm_upload_field('featured_image', 'Featured image', 'JPG, PNG or WebP — max 5 MB.', 'image/jpeg,image/png,image/webp')
+           . adm_upload_field('featured_image', 'Featured image', 'JPG, PNG or WebP — max 5 MB.', 'image/jpeg,image/png,image/webp', (string) $v('featured_image'))
            . '</div><aside class="adm-editor__side" aria-label="Achievement settings">'
            . '<div class="adm-card adm-editor__panel"><h3>Achievement</h3>'
            . adm_select_field('achievement_type', 'Achievement type', array_combine(achievement_types(), achievement_types()), (string) ($v('achievement_type') ?: 'Academic'), true)

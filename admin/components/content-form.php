@@ -41,7 +41,7 @@ function content_editor_fields(array $v = [], array $opts = []): string {
                     'One or two sentences for listing cards and search results.');
     $h .= adm_textarea_field($p . 'content', 'Content', (string) ($v['content'] ?? ''), false,
                     'Plain text / HTML from the module editor. A rich-text editor can be attached in a later stage.', 12);
-    $h .= adm_upload_field($p . 'featured_image', 'Featured image', '', 'image/jpeg,image/png,image/webp');
+    $h .= adm_upload_field($p . 'featured_image', 'Featured image', '', 'image/jpeg,image/png,image/webp', (string) ($v['featured_image'] ?? ''));
     $h .= '</div>';
 
     /* ---- side column ---- */

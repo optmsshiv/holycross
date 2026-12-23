@@ -166,6 +166,12 @@
             dz.classList.remove("is-selected"); dz.classList.add("is-uploaded");
             var meta = dz.querySelector("[data-drop-meta]");
             if (meta) { meta.hidden = false; meta.textContent = "Uploaded: " + (res.data.name || "file"); }
+            /* swap the local object-URL preview for the real server URL */
+            var pv = dz.querySelector("img[data-drop-preview]");
+            if (pv && kind === "images") {
+              if (pv._objUrl) { URL.revokeObjectURL(pv._objUrl); pv._objUrl = null; }
+              pv.src = res.data.url; pv.hidden = false;
+            }
           }
           showToast("success", "File uploaded.");
           return true;
@@ -590,6 +596,23 @@
       dz.classList.add("is-selected");
       if (text) text.textContent = "Selected file";
       if (meta) { meta.hidden = false; meta.textContent = f.name + " · " + Math.max(1, Math.round(f.size / 1024)) + " KB — uploads when you save"; }
+      /* Step 4 fix: immediate visual preview of the picked image. */
+      var isImage = (input.accept || "").indexOf("image/") === 0 || /\.(jpe?g|png|webp)$/i.test(f.name);
+      var cur = dz.querySelector("[data-drop-current]");
+      if (cur) cur.hidden = true;
+      if (isImage) {
+        var pv = dz.querySelector("img[data-drop-preview]");
+        if (!pv) {
+          pv = document.createElement("img");
+          pv.className = "adm-drop__preview"; pv.setAttribute("data-drop-preview", ""); pv.alt = "";
+          dz.insertBefore(pv, dz.querySelector("label"));
+        }
+        if (pv._objUrl) URL.revokeObjectURL(pv._objUrl);
+        pv._objUrl = URL.createObjectURL(f);
+        pv.src = pv._objUrl; pv.hidden = false;
+        var doc = dz.querySelector(".adm-drop__preview--doc");
+        if (doc) doc.hidden = true;
+      }
     });
   });
 

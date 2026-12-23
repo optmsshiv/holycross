@@ -347,10 +347,27 @@ function adm_toggle_field(string $id, string $label, bool $on = false, string $h
 }
 
 /** File input styled as dropzone (frontend foundation; brief §24). */
-function adm_upload_field(string $id, string $label, string $hint = '', string $accept = ''): string {
+function adm_upload_field(string $id, string $label, string $hint = '', string $accept = '', string $currentUrl = '', string $currentName = ''): string {
     $h = '<div class="adm-field" data-field="' . e($id) . '"><span class="adm-field__label" id="' . e($id) . '_label">' . e($label) . '</span>';
+    /* Current-file preview (Step 4 fix): editing a record must SHOW its
+       image/document instead of an empty dropzone. Images render as a
+       thumbnail; documents as a named chip linking to the file. */
+    $preview = '';
+    if ($currentUrl !== '') {
+        $name = $currentName !== '' ? $currentName : basename($currentUrl);
+        if (preg_match('/\.(jpe?g|png|webp)$/i', $currentUrl)) {
+            $preview = '<img class="adm-drop__preview" data-drop-preview src="' . e_url($currentUrl) . '" alt="">'
+                     . '<span class="adm-drop__meta" data-drop-current>Current image: ' . e($name) . ' — choose a new file to replace it.</span>';
+        } else {
+            $preview = '<span class="adm-drop__preview adm-drop__preview--doc" data-drop-preview>'
+                     . '<svg aria-hidden="true"><use href="#i-doc"/></svg>'
+                     . '<a href="' . e_url($currentUrl) . '" target="_blank" rel="noopener">' . e($name) . '</a></span>'
+                     . '<span class="adm-drop__meta" data-drop-current>Current attachment — choose a new file to replace it.</span>';
+        }
+    }
     $h .= '<div class="adm-drop" data-dropzone aria-labelledby="' . e($id) . '_label">'
         . '<input type="file" id="' . e($id) . '" name="' . e($id) . '"' . ($accept !== '' ? ' accept="' . e($accept) . '"' : '') . ' data-drop-input class="sr-only">'
+        . ($preview !== '' ? $preview : '<img class="adm-drop__preview" data-drop-preview alt="" hidden>')
         . '<label class="adm-drop__inner" for="' . e($id) . '">'
         . '<svg class="adm-drop__icon" aria-hidden="true"><use href="#i-upload"/></svg>'
         . '<span class="adm-drop__text" data-drop-text>Drag a file here, or <span class="adm-drop__browse">browse</span></span>'
