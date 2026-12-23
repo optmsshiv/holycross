@@ -64,13 +64,13 @@ function require_login(): array {
     $u = current_user();
     if ($u === null) {
         if (is_ajax()) json_out(false, 'Authentication required.', [], [], 401);
-        redirect('/admin/login.php');
+        redirect('/admin/login');
     }
     if ((int) $u['must_change_password'] === 1
         && !str_ends_with($_SERVER['SCRIPT_NAME'] ?? '', 'change-password.php')
         && !str_ends_with($_SERVER['SCRIPT_NAME'] ?? '', 'logout.php')) {
         if (is_ajax()) json_out(false, 'You must change your password before continuing.', [], [], 403);
-        redirect('/admin/change-password.php?force=1');
+        redirect('/admin/change-password?force=1');
     }
     return $u;
 }
@@ -81,7 +81,7 @@ function require_permission(string $slug): array {
     if (!has_permission((int) $u['id'], $slug)) {
         audit_log('ACCESS_DENIED', 'security', 'Blocked access to a resource requiring ' . $slug, 'failure');
         if (is_ajax()) json_out(false, 'You do not have permission to perform this action.', [], [], 403);
-        redirect('/admin/unauthorized.php');
+        redirect('/admin/unauthorized');
     }
     return $u;
 }
@@ -92,7 +92,7 @@ function require_role(string $roleName): array {
     if (($u['role_name'] ?? '') !== $roleName) {
         audit_log('ACCESS_DENIED', 'security', 'Blocked access requiring role ' . $roleName, 'failure');
         if (is_ajax()) json_out(false, 'You do not have permission to perform this action.', [], [], 403);
-        redirect('/admin/unauthorized.php');
+        redirect('/admin/unauthorized');
     }
     return $u;
 }

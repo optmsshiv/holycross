@@ -44,7 +44,7 @@ function csrf_require(): void {
            . '<body style="font-family:system-ui;background:#F7F4ED;color:#17252A;display:grid;place-items:center;min-height:100vh;margin:0">'
            . '<div style="text-align:center;max-width:34rem;padding:1rem"><h1>Request expired</h1>'
            . '<p>This page&rsquo;s security token was missing or stale. Go back, reload, and try again.</p>'
-           . '<p><a href="/admin/dashboard.php">Return to the dashboard</a></p></div></body></html>';
+           . '<p><a href="/admin/dashboard">Return to the dashboard</a></p></div></body></html>';
         exit;
     }
 }

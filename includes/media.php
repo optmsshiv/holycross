@@ -67,15 +67,15 @@ function media_scan(): array {
  */
 function media_reference_sources(): array {
     return [
-        ['table' => 'news',           'col' => 'featured_image', 'module' => 'News',         'edit' => '/admin/news/edit.php?id=%d',         'title' => 'title'],
-        ['table' => 'events',         'col' => 'featured_image', 'module' => 'Events',       'edit' => '/admin/events/edit.php?id=%d',       'title' => 'title'],
-        ['table' => 'notices',        'col' => 'attachment',     'module' => 'Notices',      'edit' => '/admin/notices/edit.php?id=%d',      'title' => 'title'],
-        ['table' => 'circulars',      'col' => 'attachment',     'module' => 'Circulars',    'edit' => '/admin/circulars/edit.php?id=%d',    'title' => 'title'],
-        ['table' => 'gallery_albums', 'col' => 'cover_image',    'module' => 'Gallery',      'edit' => '/admin/gallery/edit.php?id=%d',      'title' => 'title'],
-        ['table' => 'gallery_images', 'col' => 'image_path',     'module' => 'Gallery',      'edit' => '/admin/gallery/images.php?album=%d', 'title' => 'album_id', 'id' => 'album_id'],
-        ['table' => 'downloads',      'col' => 'file_path',      'module' => 'Downloads',    'edit' => '/admin/downloads/edit.php?id=%d',    'title' => 'title'],
-        ['table' => 'achievements',   'col' => 'featured_image', 'module' => 'Achievements', 'edit' => '/admin/achievements/edit.php?id=%d', 'title' => 'title'],
-        ['table' => 'users',          'col' => 'profile_image',  'module' => 'Users',        'edit' => '/admin/users/edit.php?id=%d',        'title' => 'name'],
+        ['table' => 'news',           'col' => 'featured_image', 'module' => 'News',         'edit' => '/admin/news/edit?id=%d',         'title' => 'title'],
+        ['table' => 'events',         'col' => 'featured_image', 'module' => 'Events',       'edit' => '/admin/events/edit?id=%d',       'title' => 'title'],
+        ['table' => 'notices',        'col' => 'attachment',     'module' => 'Notices',      'edit' => '/admin/notices/edit?id=%d',      'title' => 'title'],
+        ['table' => 'circulars',      'col' => 'attachment',     'module' => 'Circulars',    'edit' => '/admin/circulars/edit?id=%d',    'title' => 'title'],
+        ['table' => 'gallery_albums', 'col' => 'cover_image',    'module' => 'Gallery',      'edit' => '/admin/gallery/edit?id=%d',      'title' => 'title'],
+        ['table' => 'gallery_images', 'col' => 'image_path',     'module' => 'Gallery',      'edit' => '/admin/gallery/images?album=%d', 'title' => 'album_id', 'id' => 'album_id'],
+        ['table' => 'downloads',      'col' => 'file_path',      'module' => 'Downloads',    'edit' => '/admin/downloads/edit?id=%d',    'title' => 'title'],
+        ['table' => 'achievements',   'col' => 'featured_image', 'module' => 'Achievements', 'edit' => '/admin/achievements/edit?id=%d', 'title' => 'title'],
+        ['table' => 'users',          'col' => 'profile_image',  'module' => 'Users',        'edit' => '/admin/users/edit?id=%d',        'title' => 'name'],
     ];
 }
 

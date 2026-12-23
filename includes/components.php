@@ -88,7 +88,7 @@ function adm_error_state(string $kind, string $message = '', string $actionHtml 
     ];
     [$t, $d] = $defaults[$kind] ?? $defaults['server'];
     if ($kind === 'session' && $actionHtml === '') {
-        $actionHtml = '<a class="adm-btn adm-btn--sm" href="/admin/login.php">Sign in</a>';
+        $actionHtml = '<a class="adm-btn adm-btn--sm" href="/admin/login">Sign in</a>';
     }
     $h = '<div class="adm-state adm-state--err" role="alert">';
     $h .= '<svg class="adm-state__icon" aria-hidden="true"><use href="#i-alert"/></svg>';

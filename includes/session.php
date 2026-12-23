@@ -103,7 +103,7 @@ function session_abandon(): void {
 /** 401/redirect response when a session dies mid-use. */
 function session_expired_response(): never {
     if (is_ajax()) json_out(false, 'Your session has expired. Please sign in again.', [], [], 401);
-    redirect('/admin/session-expired.php');
+    redirect('/admin/session-expired');
 }
 
 /* ---------------- DB session registry ---------------- */
