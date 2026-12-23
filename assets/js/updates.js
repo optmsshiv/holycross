@@ -7,8 +7,8 @@
      achievements
    Static fallbacks in the HTML are identical to these renderers,
    so pages are complete without JavaScript. Deep links:
-     news/article.html?id=n-01   events/event.html?id=e-01
-     notices/notice.html?id=no-01 ... etc.
+     news/article?id=n-01   events/event?id=e-01
+     notices/notice?id=no-01 ... etc.
    State demos for QA: ?state=loading | ?state=error | ?state=empty
    Stage 6 swap: replace updates-data.js with fetch(JSON) from the
    PHP/MySQL/PDO backend - the renderers stay unchanged.
@@ -31,7 +31,7 @@
     var pretty = { news: "news/", events: "events/", notices: "notices/", circulars: "circulars/",
                    gallery: "gallery/", achievements: "achievements/" };
     if (pretty[kind]) return ROOT + pretty[kind] + encodeURIComponent(id) + "/";
-    return ROOT + "index.html";
+    return ROOT || "./";
   }
   function imgSrc(path) {
     if (!path) return "";

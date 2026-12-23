@@ -547,3 +547,16 @@ fieldset.adm-plain { border: 0; margin: 0; padding: 0; min-width: 0; }
 @media (max-width: 900px) { .adm-grid--4.med-stats { grid-template-columns: repeat(2, 1fr); } }
 @media (max-width: 560px) { .med-grid { grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); } }
 @media (prefers-reduced-motion: reduce) { .med-card, .med-card:hover { transition: none; transform: none; } }
+
+/* ---------- Step 9 — enquiry inboxes ---------- */
+.adm-deflist { display: grid; grid-template-columns: max-content 1fr; gap: 6px 16px; margin: 0 0 14px; }
+.adm-deflist dt { color: var(--muted); font-size: 13px; }
+.adm-deflist dd { margin: 0; font-weight: 600; }
+.adm-rule { border: 0; border-top: 1px solid var(--line); margin: 18px 0; }
+.adm-dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; vertical-align: middle; }
+.adm-dot--new { background: var(--teal); }
+.adm-badge--new         { background: #E7F0F7; color: var(--teal); }
+.adm-badge--in_progress { background: var(--powder); color: var(--muted); }
+.adm-badge--resolved    { background: #E5F0EA; color: var(--ok); }
+.adm-badge--spam        { background: #F6E7E7; color: var(--err); }
+.adm-table tr.is-unread td:first-child { font-weight: 700; }

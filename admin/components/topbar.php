@@ -14,7 +14,7 @@ function admin_topbar(string $title, array $crumbs, array $user): void {
     echo '<div class="adm-top__titles"><h1>' . e($title) . '</h1>' . admin_breadcrumb($crumbs) . '</div>';
 
     echo '<div class="adm-top__right">';
-    // Global search — Stage 12 backend: /api/admin/search.php
+    // Global search — Stage 12 backend: /api/admin/search
     echo '<button class="adm-topbtn" type="button" data-gsearch-open aria-haspopup="dialog" title="Search website content">'
        . '<svg aria-hidden="true"><use href="#i-search"/></svg><span class="adm-topbtn__text">Search…</span>'
        . '<span class="sr-only">Global search</span></button>';
@@ -33,9 +33,9 @@ function admin_topbar(string $title, array $crumbs, array $user): void {
        . '<span class="adm-user__av" aria-hidden="true">' . e(mb_strtoupper(mb_substr((string) $user['name'], 0, 1))) . '</span>'
        . '<span class="adm-user__meta">' . e((string) $user['name']) . '<small>' . e((string) ($user['role_name'] ?? '')) . '</small></span></button>';
     echo '<div class="adm-user__menu" data-user-menu-panel hidden>'
-       . '<a href="/admin/profile.php">My Profile</a>'
-       . '<a href="/admin/change-password.php">Change Password</a>'
-       . (can('settings.manage') ? '<a href="/admin/settings/security.php">Security</a>' : '')
+       . '<a href="/admin/profile">My Profile</a>'
+       . '<a href="/admin/change-password">Change Password</a>'
+       . (can('settings.manage') ? '<a href="/admin/settings/security">Security</a>' : '')
        . '<button type="button" data-logout>Logout</button></div></div>';
 
     echo '</div></header>';

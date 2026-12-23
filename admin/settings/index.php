@@ -39,7 +39,7 @@ echo admin_page_header([
 echo '<nav class="adm-tabs" aria-label="Settings sections"><ul>';
 foreach ($tabs as $key => $label) {
     $cur = $key === $tab;
-    echo '<li><a class="adm-tabs__link' . ($cur ? ' is-active' : '') . '" href="/admin/settings/index.php?tab=' . $key . '"'
+    echo '<li><a class="adm-tabs__link' . ($cur ? ' is-active' : '') . '" href="/admin/settings/?tab=' . $key . '"'
        . ($cur ? ' aria-current="page"' : '') . '>' . $label . '</a></li>';
 }
 echo '</ul></nav>';
@@ -85,7 +85,7 @@ if ($tab === 'general') {
     echo '<div class="adm-card"><h2>Security</h2>'
        . '<p class="adm-hint">Session timeout, login throttling, lockout and the password policy (Stage 8, centralised in config/security.php).</p>';
     if ($canManage) {
-        echo '<a class="adm-btn" href="/admin/settings/security.php">Open security settings</a>';
+        echo '<a class="adm-btn" href="/admin/settings/security">Open security settings</a>';
     } else {
         echo adm_empty_state('Restricted', 'Your role can view this hub but not change security policy.');
     }

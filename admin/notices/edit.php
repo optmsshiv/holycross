@@ -4,5 +4,5 @@ declare(strict_types=1);
 require_once __DIR__ . '/../includes/layout.php';
 require_once __DIR__ . '/../includes/cms_pages.php';
 $id = (int) ($_GET['id'] ?? 0);
-if ($id <= 0) { redirect('/admin/notices/index.php'); }
+if ($id <= 0) { redirect('/admin/notices/'); }
 cms_render_form('notices', $id);

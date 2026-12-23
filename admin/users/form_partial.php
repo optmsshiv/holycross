@@ -31,7 +31,7 @@ function user_form(?array $user): string {
     $h .= adm_field('password_confirm', 'Confirm password', 'password', '', $isCreate);
     $h .= '</div>';
     $h .= '<div class="adm-actions"><button class="adm-btn" type="submit">' . ($isCreate ? 'Create user' : 'Save changes') . '</button>'
-        . '<a class="adm-btn adm-btn--ghost" href="/admin/users/index.php">Cancel</a></div>'
+        . '<a class="adm-btn adm-btn--ghost" href="/admin/users/">Cancel</a></div>'
         . '</form></div>';
     return $h;
 }

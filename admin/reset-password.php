@@ -6,7 +6,7 @@ require_once __DIR__ . '/../includes/validation.php';
 require_once __DIR__ . '/includes/layout.php';
 
 session_bootstrap();
-if (is_logged_in()) redirect('/admin/dashboard.php');
+if (is_logged_in()) redirect('/admin/dashboard');
 $token = (string) ($_GET['token'] ?? '');
 $tokenOk = (bool) preg_match('/^[a-f0-9]{64}$/', $token);
 
@@ -17,7 +17,7 @@ echo '<div class="adm-auth__brand"><span class="adm-side__crest" aria-hidden="tr
 if (!$tokenOk) {
     echo '<h1>Link not valid</h1>'
        . '<p class="adm-auth__sub">This reset link is invalid or has expired. Please request a new one below.</p>'
-       . '<a class="adm-btn" href="/admin/forgot-password.php">Request a new link</a>';
+       . '<a class="adm-btn" href="/admin/forgot-password">Request a new link</a>';
 } else {
     echo '<h1>Choose a new password</h1>'
        . '<p class="adm-auth__sub">' . e(password_policy_hint()) . '</p>';
@@ -30,7 +30,7 @@ if (!$tokenOk) {
     echo '<button class="adm-btn" type="submit">Set new password</button>';
     echo '</form>';
 }
-echo '<div class="adm-auth__links"><a href="/admin/login.php">Back to sign in</a></div>';
+echo '<div class="adm-auth__links"><a href="/admin/login">Back to sign in</a></div>';
 echo '</div></main>';
 echo '<div class="adm-toast" role="status" aria-live="polite" data-toast hidden></div>';
 echo '<script src="/admin/assets/js/admin.js"></script></body></html>';

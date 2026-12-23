@@ -27,4 +27,4 @@ require_permission($id === null ? 'gallery.create' : 'gallery.edit');
 $res = cms_save('gallery', $in, $me, $id);
 if ($res['errors']) json_out(false, 'Please review the highlighted fields.', [], $res['errors'], 422);
 json_out(true, $id === null ? 'Album created successfully.' : 'Album saved successfully.',
-    ['id' => $res['id'], 'slug' => $res['slug'], 'status' => $res['status'], 'redirect' => '/admin/gallery/index.php']);
+    ['id' => $res['id'], 'slug' => $res['slug'], 'status' => $res['status'], 'redirect' => '/admin/gallery/']);

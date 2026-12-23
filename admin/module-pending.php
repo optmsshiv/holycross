@@ -13,16 +13,14 @@ $MODULES = [
     'academics'             => ['Academics', 'academics.view', 'Classes, sections, subjects and curriculum pages driven from the database.'],
     'faculty'               => ['Faculty', 'faculty.view', 'Staff directory with profiles, subjects and photos.'],
     'infrastructure'        => ['Infrastructure', 'infrastructure.view', 'Campus facilities content blocks for the public Infrastructure page.'],
-    'admissions'            => ['Admissions', 'admissions.view', 'Admission process content plus the enquiry inbox for public-site form submissions.'],
+    'admissions'            => ['Admissions', 'admissions.view', 'Admissions process content for the public Admissions pages (enquiry inbox is live: /admin/enquiries/admission).'],
     'cbse'                  => ['CBSE Disclosure', 'cbse.view', 'Manage the mandatory CBSE public disclosure fields and documents.'],
     'policies'              => ['Policies', 'settings.view', 'School policy documents (anti-ragging, POCSO, safety…) with publish control.'],
     'links'                 => ['Important Links', 'settings.view', 'Curated external links shown on the public site.'],
-    'admission-enquiries'   => ['Admission Enquiries', 'admissions.view', 'Inbox for admission enquiry submissions from the public site, with status workflow.'],
-    'contact-enquiries'     => ['Contact Enquiries', 'contact.view', 'Inbox for contact-form submissions, with read/unread and reply tracking.'],
 ];
 
 $m = input_str($_GET, 'm', 40);
-if (!isset($MODULES[$m])) redirect('/admin/dashboard.php');
+if (!isset($MODULES[$m])) redirect('/admin/dashboard');
 [$label, $perm, $blurb] = $MODULES[$m];
 
 admin_page_start($label, [$label]);
@@ -44,8 +42,8 @@ echo '<div class="adm-pending__facts"><h3>What is already in place for it</h3><u
    . '<li>Audit logging, CSRF and validation infrastructure will record and protect its actions automatically.</li>'
    . '</ul></div>';
 echo '<div class="adm-actions adm-pending__actions">'
-   . '<a class="adm-btn adm-btn--ghost" href="/admin/dashboard.php">Back to dashboard</a>'
-   . '<a class="adm-btn adm-btn--ghost" href="/admin/components-preview.php">See the component foundation</a>'
+   . '<a class="adm-btn adm-btn--ghost" href="/admin/dashboard">Back to dashboard</a>'
+   . '<a class="adm-btn adm-btn--ghost" href="/admin/components-preview">See the component foundation</a>'
    . '</div>';
 echo '</div>';
 

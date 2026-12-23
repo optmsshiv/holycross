@@ -40,7 +40,7 @@ $rows = $st->fetchAll();
 $actions = db()->query('SELECT DISTINCT action FROM audit_logs ORDER BY action')->fetchAll(PDO::FETCH_COLUMN);
 $users   = db()->query('SELECT id, name FROM users ORDER BY name')->fetchAll();
 
-echo '<form method="get" action="/admin/audit/index.php" class="adm-toolbar">';
+echo '<form method="get" action="/admin/audit/" class="adm-toolbar">';
 echo '<div class="adm-field"><label for="action">Action</label><select class="adm-control" id="action" name="action"><option value="">All actions</option>';
 foreach ($actions as $a) echo '<option value="' . e($a) . '"' . ($action === $a ? ' selected' : '') . '>' . e($a) . '</option>';
 echo '</select></div>';
@@ -61,7 +61,7 @@ foreach ($rows as $r) {
        . '</td><td>' . e($r['status']) . '</td></tr>';
 }
 echo '</tbody></table></div>';
-$base = '/admin/audit/index.php?action=' . rawurlencode($action) . '&user=' . rawurlencode($userId)
+$base = '/admin/audit/?action=' . rawurlencode($action) . '&user=' . rawurlencode($userId)
       . '&from=' . rawurlencode($from) . '&to=' . rawurlencode($to);
 echo adm_pager($page, $pages, $base);
 echo '</div>';

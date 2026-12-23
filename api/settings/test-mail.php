@@ -29,7 +29,7 @@ $t = mail_render(
     'Test message',
     'If you can read this, outgoing mail is working for the school website CMS.',
     '<p style="margin:0">Sent to ' . e($to) . ' via the configured transport.</p>',
-    app_url('/admin/settings/index.php?tab=email'),
+    app_url('/admin/settings/?tab=email'),
     'Open e-mail settings'
 );
 $r = mail_send($to, 'Test message from the Holy Cross Girls School CMS', $t['text'], $t['html']);

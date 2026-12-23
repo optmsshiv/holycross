@@ -13,5 +13,5 @@ echo '<div class="adm-auth__brand"><span class="adm-side__crest" aria-hidden="tr
 echo '<h1>Not authorised</h1>'
    . '<p class="adm-auth__sub">Your account does not have permission for that page or action. '
    . 'If you believe this is a mistake, contact a Super Admin. The attempt has been recorded.</p>'
-   . '<a class="adm-btn" href="/admin/dashboard.php">Return to dashboard</a>';
+   . '<a class="adm-btn" href="/admin/dashboard">Return to dashboard</a>';
 echo '</div></main></body></html>';

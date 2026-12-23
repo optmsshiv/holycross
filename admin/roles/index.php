@@ -13,8 +13,8 @@ $st = db()->query('SELECT r.id, r.name, r.description, r.is_system,
 $rows = $st->fetchAll();
 
 echo '<div class="adm-toolbar">';
-if (can('roles.manage')) echo '<a class="adm-btn" href="/admin/roles/create.php">Add role</a>';
-echo '<a class="adm-btn adm-btn--ghost" href="/admin/roles/permissions.php">Permission matrix</a></div>';
+if (can('roles.manage')) echo '<a class="adm-btn" href="/admin/roles/create">Add role</a>';
+echo '<a class="adm-btn adm-btn--ghost" href="/admin/roles/permissions">Permission matrix</a></div>';
 
 echo '<div class="adm-card"><div class="adm-table-wrap"><table class="adm-table">'
    . '<thead><tr><th scope="col">Role</th><th scope="col">Description</th><th scope="col">Permissions</th><th scope="col">Active members</th><th scope="col">Actions</th></tr></thead><tbody>';
@@ -25,9 +25,9 @@ foreach ($rows as $r) {
        . '<td>' . (int) $r['members'] . '</td>'
        . '<td><div class="adm-actions">';
     if (can('roles.manage')) {
-        echo '<a class="adm-btn adm-btn--ghost adm-btn--sm" href="/admin/roles/edit.php?id=' . (int) $r['id'] . '">Edit</a>';
+        echo '<a class="adm-btn adm-btn--ghost adm-btn--sm" href="/admin/roles/edit?id=' . (int) $r['id'] . '">Edit</a>';
         if ($r['name'] !== 'Super Admin') {
-            echo '<a class="adm-btn adm-btn--ghost adm-btn--sm" href="/admin/roles/permissions.php?role=' . (int) $r['id'] . '">Permissions</a>';
+            echo '<a class="adm-btn adm-btn--ghost adm-btn--sm" href="/admin/roles/permissions?role=' . (int) $r['id'] . '">Permissions</a>';
         }
     }
     echo '</div></td></tr>';

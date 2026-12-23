@@ -5,7 +5,7 @@ require_once __DIR__ . '/../includes/session.php';
 require_once __DIR__ . '/includes/layout.php';
 
 session_bootstrap();
-if (is_logged_in()) redirect('/admin/dashboard.php');
+if (is_logged_in()) redirect('/admin/dashboard');
 
 echo admin_head('Forgot password');
 echo '<body class="adm adm--auth"><main id="main" class="adm-auth"><div class="adm-auth__card">';
@@ -20,7 +20,7 @@ echo csrf_field();
 echo adm_field('email', 'Email address', 'email', '', true);
 echo '<button class="adm-btn" type="submit">Send reset link</button>';
 echo '</form>';
-echo '<div class="adm-auth__links"><a href="/admin/login.php">Back to sign in</a></div>';
+echo '<div class="adm-auth__links"><a href="/admin/login">Back to sign in</a></div>';
 echo '</div></main>';
 echo '<div class="adm-toast" role="status" aria-live="polite" data-toast hidden></div>';
 echo '<script src="/admin/assets/js/admin.js"></script></body></html>';

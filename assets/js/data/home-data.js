@@ -4,7 +4,7 @@
    This file is the single source of truth for the dynamic
    homepage sections: news · events · notices · achievements.
 
-   Stage 2 ships identical static fallbacks inside index.html,
+   Stage 2 ships identical static fallbacks inside index,
    so the page renders fully without JavaScript (SEO-safe).
    This module re-renders those regions from data on load —
    demonstrating the exact pipeline the future backend uses.
@@ -29,7 +29,7 @@ window.HCGS_DATA = {
       excerpt: "Placeholder excerpt. One or two calm, factual sentences summarising the story will sit here once the school supplies approved copy.",
       image: "assets/images/news-feature.svg",
       alt: "Placeholder — news photograph to be replaced with school photography",
-      url: "news/article.html?id=n-01"
+      url: "news/article?id=n-01"
     },
     {
       category: "Academics",
@@ -38,7 +38,7 @@ window.HCGS_DATA = {
       excerpt: "Placeholder excerpt for an academic update.",
       image: "assets/images/news-2.svg",
       alt: "Placeholder — academic news photograph",
-      url: "news/article.html?id=n-02"
+      url: "news/article?id=n-02"
     },
     {
       category: "Sports",
@@ -47,7 +47,7 @@ window.HCGS_DATA = {
       excerpt: "Placeholder excerpt for a sports update.",
       image: "assets/images/news-3.svg",
       alt: "Placeholder — sports news photograph",
-      url: "news/article.html?id=n-03"
+      url: "news/article?id=n-03"
     },
     {
       category: "Cultural",
@@ -56,7 +56,7 @@ window.HCGS_DATA = {
       excerpt: "Placeholder excerpt for a cultural update.",
       image: "assets/images/news-4.svg",
       alt: "Placeholder — cultural news photograph",
-      url: "news/article.html?id=n-04"
+      url: "news/article?id=n-04"
     }
   ],
 
@@ -68,7 +68,7 @@ window.HCGS_DATA = {
       time: "Time TBA",
       venue: "School Premises",
       desc: "Placeholder description — the school's annual cultural programme. Replace date, time and venue with confirmed details.",
-      url: "events/event.html?id=e-01"
+      url: "events/event?id=e-01"
     },
     {
       day: "DD", month: "Mon", year: "2026",
@@ -77,7 +77,7 @@ window.HCGS_DATA = {
       time: "Time TBA",
       venue: "School Grounds",
       desc: "Placeholder description — the annual sports day. Replace with the school's confirmed schedule.",
-      url: "events/event.html?id=e-02"
+      url: "events/event?id=e-02"
     },
     {
       day: "DD", month: "Mon", year: "2026",
@@ -86,7 +86,7 @@ window.HCGS_DATA = {
       time: "Time TBA",
       venue: "School Campus",
       desc: "Placeholder description — a parent–teacher interaction session. Replace with confirmed details.",
-      url: "events/event.html?id=e-03"
+      url: "events/event?id=e-03"
     }
   ],
 
@@ -97,7 +97,7 @@ window.HCGS_DATA = {
       category: "Examination",
       isNew: true,
       type: "PDF",
-      url: "notices/notice.html?id=no-01"
+      url: "notices/notice?id=no-01"
     },
     {
       title: "[Notice title placeholder — admission-related announcement]",
@@ -105,7 +105,7 @@ window.HCGS_DATA = {
       category: "Admission",
       isNew: true,
       type: "PDF",
-      url: "notices/notice.html?id=no-02"
+      url: "notices/notice?id=no-02"
     },
     {
       title: "[Notice title placeholder — academic circular]",
@@ -113,7 +113,7 @@ window.HCGS_DATA = {
       category: "Academic",
       isNew: false,
       type: "PDF",
-      url: "notices/notice.html?id=no-03"
+      url: "notices/notice?id=no-03"
     },
     {
       title: "[Notice title placeholder — general announcement]",
@@ -121,7 +121,7 @@ window.HCGS_DATA = {
       category: "General",
       isNew: false,
       type: "PDF",
-      url: "notices/notice.html?id=no-04"
+      url: "notices/notice?id=no-04"
     }
   ],
 

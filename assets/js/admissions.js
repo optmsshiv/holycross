@@ -56,7 +56,7 @@
         "<div><dt>Eligibility</dt><dd>" + esc(c.eligibility) + "</dd></div>" +
         "<div><dt>Additional</dt><dd>" + esc(c.additional) + "</dd></div>" +
         "</dl>" +
-        '<a class="card__more" href="' + ROOT + 'admissions/enquiry.html">Ask About Admission ' + ic("i-arrow-right") + "</a>" +
+        '<a class="card__more" href="' + ROOT + 'admissions/enquiry">Ask About Admission ' + ic("i-arrow-right") + "</a>" +
         "</article>";
     }).join("");
   }
@@ -151,7 +151,7 @@
   /* ----------------------------------------------------------
      ENQUIRY FORM — validation + state machine
      ---------------------------------------------------------- */
-  var DEMO = true; /* Stage 5: set to false when the PHP endpoint exists */
+  var DEMO = false; /* Step 9: live endpoint wired */
 
   function initForm() {
     var form = document.getElementById("enquiryForm");
@@ -274,17 +274,11 @@
     }
 
     function submitEnquiry(payload, done, fail) {
-      /* Stage 5 — real implementation:
-         fetch("api/enquiry.php", { method: "POST", body: payload })
-           .then(function (r) { return r.ok ? r.json() : Promise.reject({ server: true }); })
-           .then(done)
-           .catch(function (err) { fail(err && err.server ? "server" : "network"); });
-         Prototype: simulated latency so every state can be reviewed. */
-      if (DEMO) {
-        setTimeout(function () { done({ ok: true }); }, 1100);
-      } else {
-        fail("server"); /* placeholder until wired */
-      }
+      /* Step 9 — real endpoint: public, honeypot + per-IP rate limited server-side. */
+      fetch("/api/public/admission-enquiry.php", { method: "POST", body: payload })
+        .then(function (r) { return r.ok ? r.json() : Promise.reject({ server: true }); })
+        .then(done)
+        .catch(function (err) { fail(err && err.server ? "server" : "network"); });
     }
 
     form.addEventListener("submit", function (e) {

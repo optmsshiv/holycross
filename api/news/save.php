@@ -27,4 +27,4 @@ require_permission($id === null ? 'news.create' : 'news.edit');
 $res = cms_save('news', $in, $me, $id);
 if ($res['errors']) json_out(false, 'Please review the highlighted fields.', [], $res['errors'], 422);
 json_out(true, $id === null ? 'News created successfully.' : 'News saved successfully.',
-    ['id' => $res['id'], 'slug' => $res['slug'], 'status' => $res['status'], 'redirect' => '/admin/news/index.php']);
+    ['id' => $res['id'], 'slug' => $res['slug'], 'status' => $res['status'], 'redirect' => '/admin/news/']);

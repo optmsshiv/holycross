@@ -54,4 +54,4 @@ $st = db()->prepare('UPDATE password_resets SET used_at = ? WHERE id = ?');
 $st->execute([now_mysql(), (int) $row['id']]);
 session_revoke_user($uid);                       // every existing session must re-authenticate
 audit_log('PASSWORD_RESET', 'auth', 'Password reset completed via e-mail link.', 'success', $uid);
-json_out(true, 'Your password has been reset. You can sign in now.', ['redirect' => '/admin/login.php']);
+json_out(true, 'Your password has been reset. You can sign in now.', ['redirect' => '/admin/login']);

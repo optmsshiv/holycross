@@ -27,4 +27,4 @@ require_permission($id === null ? 'circulars.create' : 'circulars.edit');
 $res = cms_save('circulars', $in, $me, $id);
 if ($res['errors']) json_out(false, 'Please review the highlighted fields.', [], $res['errors'], 422);
 json_out(true, $id === null ? 'Circulars created successfully.' : 'Circulars saved successfully.',
-    ['id' => $res['id'], 'slug' => $res['slug'], 'status' => $res['status'], 'redirect' => '/admin/circulars/index.php']);
+    ['id' => $res['id'], 'slug' => $res['slug'], 'status' => $res['status'], 'redirect' => '/admin/circulars/']);

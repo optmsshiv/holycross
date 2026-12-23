@@ -45,7 +45,7 @@ if ($user) {
                          VALUES (?,?,?,?,?)');
     $st->execute([(int) $user['id'], $hash, date('Y-m-d H:i:s', time() + $ttl * 60), client_ip(), now_mysql()]);
 
-    $link = app_url('/admin/reset-password.php?token=' . $raw);
+    $link = app_url('/admin/reset-password?token=' . $raw);
     if (mail_is_configured()) {
         /* Step 5: real delivery through the SMTP layer. */
         $tpl = mail_render(

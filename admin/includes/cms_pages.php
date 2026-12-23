@@ -50,12 +50,12 @@ function cms_render_index(string $module): void {
     echo admin_page_header([
         'title' => $mod['label'],
         'description' => $pg['total'] . ' record' . ($pg['total'] === 1 ? '' : 's') . ' (excluding deleted).',
-        'primary_action' => $canCreate ? ['label' => 'Create ' . rtrim($mod['label'], 's'), 'href' => "/admin/$module/create.php"] : null,
+        'primary_action' => $canCreate ? ['label' => 'Create ' . rtrim($mod['label'], 's'), 'href' => "/admin/$module/create"] : null,
     ]);
 
     /* toolbar: search + filters (server-side) */
     echo '<div class="adm-card cms-toolbar-card">';
-    echo adm_search_bar(['action' => "/admin/$module/index.php", 'q' => $f['q'],
+    echo adm_search_bar(['action' => "/admin/$module/index", 'q' => $f['q'],
         'placeholder' => match ($module) {
             'circulars'   => 'Search title or circular number…',
             'downloads'   => 'Search title or description…',
@@ -101,7 +101,7 @@ function cms_render_index(string $module): void {
         default             => 'Published',
     }, 'type' => 'daterange', 'from' => $f['from'], 'to' => $f['to']];
     // daterange uses names date_from/date_to → map back
-    echo '<form class="adm-filters" method="get" action="/admin/' . $module . '/index.php">';
+    echo '<form class="adm-filters" method="get" action="/admin/' . $module . '/">';
     if ($f['q'] !== '') echo '<input type="hidden" name="q" value="' . e($f['q']) . '">';
     foreach ($filters as $fl) {
         if (($fl['type'] ?? 'select') === 'daterange') {
@@ -151,7 +151,7 @@ function cms_render_index(string $module): void {
     $tbl = [];
     foreach ($rows as $r) {
         $id = (int) $r['id'];
-        $titleCell = '<a class="adm-rowlink" href="/admin/' . $module . '/view.php?id=' . $id . '">' . e($r['title']) . '</a>'
+        $titleCell = '<a class="adm-rowlink" href="/admin/' . $module . '/view?id=' . $id . '">' . e($r['title']) . '</a>'
                    . '<br><small>' . e($r['slug']) . '</small>';
         $statusCell = adm_status_badge((string) $r['status'])
             . ($r['status'] === 'scheduled' && $r['published_at'] ? '<br><small>goes live ' . e(cms_fmt_date($r['published_at'], 'd M Y, g:i a')) . '</small>' : '');
@@ -162,14 +162,14 @@ function cms_render_index(string $module): void {
                 . ';status=' . $to . '" data-reload>' . e($label) . '</button>';
         };
         $actions = '<div class="adm-actions">'
-            . '<a class="adm-btn adm-btn--ghost adm-btn--sm" href="/admin/' . $module . '/view.php?id=' . $id . '">View</a>'
-            . ($canEdit ? '<a class="adm-btn adm-btn--ghost adm-btn--sm" href="/admin/' . $module . '/edit.php?id=' . $id . '">Edit</a>' : '')
-            . ($canImages ? '<a class="adm-btn adm-btn--ghost adm-btn--sm" href="/admin/gallery/images.php?id=' . $id . '">Manage Images</a>' : '')
+            . '<a class="adm-btn adm-btn--ghost adm-btn--sm" href="/admin/' . $module . '/view?id=' . $id . '">View</a>'
+            . ($canEdit ? '<a class="adm-btn adm-btn--ghost adm-btn--sm" href="/admin/' . $module . '/edit?id=' . $id . '">Edit</a>' : '')
+            . ($canImages ? '<a class="adm-btn adm-btn--ghost adm-btn--sm" href="/admin/gallery/images?id=' . $id . '">Manage Images</a>' : '')
             . ($canPublish && $r['status'] !== 'published' && $r['status'] !== 'archived'
                 ? $quickStatus('Publish', 'published', 'Publish this ' . $mod['one'] . ' now? It becomes publicly visible immediately.') : '')
             . ($canPublish && $r['status'] !== 'archived'
                 ? $quickStatus('Archive', 'archived', 'Archive this ' . $mod['one'] . '? It will be removed from public listings.') : '')
-            . ($canDelete ? '<button class="adm-btn adm-btn--danger adm-btn--sm" type="button" data-confirm="Delete this ' . e($mod['one']) . '? It will no longer appear publicly. This can only be undone by an administrator with database access." data-confirm-title="Delete ' . e($mod['one']) . '?" data-confirm-danger data-confirm-ok="Delete" data-api="/api/' . $module . '/delete.php" data-payload="id=' . $id . '" data-redirect="/admin/' . $module . '/index.php">Delete</button>' : '')
+            . ($canDelete ? '<button class="adm-btn adm-btn--danger adm-btn--sm" type="button" data-confirm="Delete this ' . e($mod['one']) . '? It will no longer appear publicly. This can only be undone by an administrator with database access." data-confirm-title="Delete ' . e($mod['one']) . '?" data-confirm-danger data-confirm-ok="Delete" data-api="/api/' . $module . '/delete.php" data-payload="id=' . $id . '" data-redirect="/admin/' . $module . '/">Delete</button>' : '')
             . '</div>';
         $att = fn(?string $path, ?string $name) => $path
             ? '<a class="adm-rowlink" href="' . e_url($path) . '" target="_blank" rel="noopener">' . e($name ?: 'Document') . '</a>'
@@ -202,9 +202,9 @@ function cms_render_index(string $module): void {
         'caption' => $mod['label'] . ' list',
         'empty' => $f['q'] !== '' || $f['status'] !== '' || $f['category'] !== '' || $f['type'] !== '' || $f['when'] !== '' || $f['ftype'] !== '' || $f['from'] !== '' || $f['to'] !== ''
             ? adm_empty_state('No search results', 'Nothing matches the current search or filters.', 'search',
-                '<a class="adm-btn adm-btn--ghost adm-btn--sm" href="/admin/' . $module . '/index.php">Clear filters</a>')
+                '<a class="adm-btn adm-btn--ghost adm-btn--sm" href="/admin/' . $module . '/">Clear filters</a>')
             : adm_empty_state('No ' . strtolower($mod['label']) . ' yet', 'Create the first ' . $mod['one'] . ' to get started.', 'news',
-                $canCreate ? '<a class="adm-btn adm-btn--sm" href="/admin/' . $module . '/create.php">Create ' . rtrim($mod['label'], 's') . '</a>' : ''),
+                $canCreate ? '<a class="adm-btn adm-btn--sm" href="/admin/' . $module . '/create">Create ' . rtrim($mod['label'], 's') . '</a>' : ''),
     ]);
     echo adm_pager($pg['page'], $pg['total_pages']);
     echo '</div>';
@@ -224,13 +224,13 @@ function cms_render_form(string $module, ?int $id): void {
         if (!$row) {
             admin_page_start('Not found', [$mod['label'], 'Not found']);
             echo adm_error_state('server', 'This ' . $mod['one'] . ' does not exist (or was deleted).',
-                '<a class="adm-btn adm-btn--sm" href="/admin/' . $module . '/index.php">Back to ' . e($mod['label']) . '</a>');
+                '<a class="adm-btn adm-btn--sm" href="/admin/' . $module . '/">Back to ' . e($mod['label']) . '</a>');
             admin_page_end();
             return;
         }
     }
     admin_page_start($isEdit ? 'Edit ' . rtrim($mod['label'], 's') : 'Create ' . rtrim($mod['label'], 's'),
-        [['label' => $mod['label'], 'href' => "/admin/$module/index.php"], $isEdit ? 'Edit' : 'Create']);
+        [['label' => $mod['label'], 'href' => "/admin/$module/index"], $isEdit ? 'Edit' : 'Create']);
     require_permission($isEdit ? $mod['perm'] . '.edit' : $mod['perm'] . '.create');
     $canPublish = can($mod['perm'] . '.publish');
 
@@ -335,7 +335,7 @@ function cms_render_form(string $module, ?int $id): void {
            . '<div class="adm-card adm-editor__panel"><h3>Publishing</h3>'
            . adm_select_field('status', 'Status', $statusOpts, $status, true)
            . '<p class="adm-hint">Current status: ' . adm_status_badge($status) . '</p>'
-           . ($isEdit ? '<p class="adm-hint">Album photos are managed on the <a href="/admin/gallery/images.php?id=' . (int) $id . '">Manage Images</a> page after saving.</p>' : '<p class="adm-hint">After saving you can upload and order the album\'s photos.</p>')
+           . ($isEdit ? '<p class="adm-hint">Album photos are managed on the <a href="/admin/gallery/images?id=' . (int) $id . '">Manage Images</a> page after saving.</p>' : '<p class="adm-hint">After saving you can upload and order the album\'s photos.</p>')
            . '</div></aside></div>';
         cms_image_hidden($module, $row);
     } elseif ($module === 'downloads') {
@@ -389,7 +389,7 @@ function cms_render_form(string $module, ?int $id): void {
 
     /* actions: Cancel · Save Draft · Archive (edit) · Publish */
     echo '<div class="adm-actions cms-form-actions">';
-    echo '<a class="adm-btn adm-btn--ghost" href="/admin/' . $module . '/index.php">Cancel</a>';
+    echo '<a class="adm-btn adm-btn--ghost" href="/admin/' . $module . '/">Cancel</a>';
     echo '<button class="adm-btn adm-btn--ghost" type="submit" data-intent="draft">Save Draft</button>';
     if ($isEdit && $canPublish && $status !== 'archived') {
         echo '<button class="adm-btn adm-btn--ghost" type="submit" data-intent="archive">Archive</button>';
@@ -434,13 +434,13 @@ function cms_attachment_hidden(?array $row, string $field = 'attachment', string
 function cms_render_view(string $module): void {
     $mod = cms_module($module);
     $id = (int) ($_GET['id'] ?? 0);
-    admin_page_start(rtrim($mod['label'], 's') . ' detail', [['label' => $mod['label'], 'href' => "/admin/$module/index.php"], 'View']);
+    admin_page_start(rtrim($mod['label'], 's') . ' detail', [['label' => $mod['label'], 'href' => "/admin/$module/index"], 'View']);
     require_permission($mod['perm'] . '.view');
 
     $row = $id > 0 ? cms_get($module, $id) : null;
     if (!$row) {
         echo adm_error_state('server', 'This ' . $mod['one'] . ' does not exist (or was deleted).',
-            '<a class="adm-btn adm-btn--sm" href="/admin/' . $module . '/index.php">Back to ' . e($mod['label']) . '</a>');
+            '<a class="adm-btn adm-btn--sm" href="/admin/' . $module . '/">Back to ' . e($mod['label']) . '</a>');
         admin_page_end();
         return;
     }
@@ -455,10 +455,10 @@ function cms_render_view(string $module): void {
     echo admin_page_header([
         'title' => (string) $row['title'],
         'description' => 'Slug: ' . $row['slug'] . ' · ' . ucfirst($status),
-        'primary_action' => $canEdit ? ['label' => 'Edit', 'href' => "/admin/$module/edit.php?id=$id"] : null,
+        'primary_action' => $canEdit ? ['label' => 'Edit', 'href' => "/admin/$module/edit?id=$id"] : null,
         'secondary_action' => $module === 'gallery' && can('gallery_images.view')
-            ? ['label' => 'Manage Images', 'href' => "/admin/gallery/images.php?id=$id"]
-            : ['label' => 'Back to list', 'href' => "/admin/$module/index.php"],
+            ? ['label' => 'Manage Images', 'href' => "/admin/gallery/images?id=$id"]
+            : ['label' => 'Back to list', 'href' => "/admin/$module/index"],
     ]);
 
     echo '<div class="adm-grid adm-grid--2">';
@@ -504,7 +504,7 @@ function cms_render_view(string $module): void {
         $pub = db()->prepare("SELECT COUNT(*) FROM gallery_images WHERE album_id = ? AND deleted_at IS NULL AND status = 'published'");
         $pub->execute([(int) $row['id']]);
         $kv('Images', (string) ((int) $pub->fetchColumn()) . ' published / ' . (string) ((int) $cnt->fetchColumn()) . ' total'
-            . (can('gallery_images.view') ? ' · <a href="/admin/gallery/images.php?id=' . (int) $row['id'] . '">Manage</a>' : ''));
+            . (can('gallery_images.view') ? ' · <a href="/admin/gallery/images?id=' . (int) $row['id'] . '">Manage</a>' : ''));
     }
     if ($module === 'downloads') {
         $kv('File type', e(strtoupper((string) ($row['file_type'] ?: '—'))));
@@ -551,7 +551,7 @@ function cms_render_view(string $module): void {
             if ($status === 'archived') $btn('Restore to draft', 'draft', 'Restore this ' . $mod['one'] . ' to draft?');
         }
         if ($canDelete) {
-            echo '<button class="adm-btn adm-btn--danger" type="button" data-confirm="Delete this ' . e($mod['one']) . '? It will no longer appear publicly." data-confirm-title="Delete" data-confirm-danger data-confirm-ok="Delete" data-api="/api/' . $module . '/delete.php" data-payload="id=' . $id . '" data-redirect="/admin/' . $module . '/index.php">Delete</button>';
+            echo '<button class="adm-btn adm-btn--danger" type="button" data-confirm="Delete this ' . e($mod['one']) . '? It will no longer appear publicly." data-confirm-title="Delete" data-confirm-danger data-confirm-ok="Delete" data-api="/api/' . $module . '/delete.php" data-payload="id=' . $id . '" data-redirect="/admin/' . $module . '/">Delete</button>';
         }
         echo '</div>';
     }

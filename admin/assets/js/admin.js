@@ -21,7 +21,7 @@
     if (body) init.body = body;
     return fetch(path, init).then(function (r) {
       if (r.status === 401 && !path.endsWith("/login.php")) {
-        window.location.href = "/admin/session-expired.php";
+        window.location.href = "/admin/session-expired";
         return new Promise(function () {});
       }
       return r.json().catch(function () {
@@ -344,7 +344,7 @@
           if (!yes) return;
           logoutBtn.disabled = true;
           api("/api/auth/logout.php", { body: { csrf_token: CSRF } }).then(function () {
-            window.location.href = "/admin/login.php";
+            window.location.href = "/admin/login";
           });
         });
     });

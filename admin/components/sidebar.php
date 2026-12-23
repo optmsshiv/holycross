@@ -18,20 +18,20 @@ require_once __DIR__ . '/../../includes/functions.php';
  * lead to the "module not yet configured" page.
  */
 function admin_menu(): array {
-    $pending = fn(string $m) => '/admin/module-pending.php?m=' . $m;
+    $pending = fn(string $m) => '/admin/module-pending?m=' . $m;
     return [
         '' => [
-            ['/admin/dashboard.php', 'Dashboard', 'dashboard.view', 'grid', false],
+            ['/admin/dashboard', 'Dashboard', 'dashboard.view', 'grid', false],
         ],
         'Website Content' => [
-            ['/admin/news/index.php',      'News',      'news.view',      'news',     false],
-            ['/admin/events/index.php',    'Events',    'events.view',    'calendar', false],
-            ['/admin/notices/index.php',   'Notices',   'notices.view',   'bell',     false],
-            ['/admin/circulars/index.php', 'Circulars', 'circulars.view', 'doc',      false],
-            ['/admin/gallery/index.php',      'Gallery',      'gallery.view',      'image',    false],
-            ['/admin/downloads/index.php',    'Downloads',    'downloads.view',    'download', false],
-            ['/admin/achievements/index.php', 'Achievements', 'achievements.view', 'trophy',   false],
-            ['/admin/media/index.php',          'Media Library', 'media.view',       'media',    false],
+            ['/admin/news/',      'News',      'news.view',      'news',     false],
+            ['/admin/events/',    'Events',    'events.view',    'calendar', false],
+            ['/admin/notices/',   'Notices',   'notices.view',   'bell',     false],
+            ['/admin/circulars/', 'Circulars', 'circulars.view', 'doc',      false],
+            ['/admin/gallery/',      'Gallery',      'gallery.view',      'image',    false],
+            ['/admin/downloads/',    'Downloads',    'downloads.view',    'download', false],
+            ['/admin/achievements/', 'Achievements', 'achievements.view', 'trophy',   false],
+            ['/admin/media/',          'Media Library', 'media.view',       'media',    false],
         ],
         'School' => [
             [$pending('academics'),      'Academics',      'academics.view',      'book',    true],
@@ -45,14 +45,14 @@ function admin_menu(): array {
             [$pending('links'),     'Important Links',  'settings.view',  'link',   true],
         ],
         'Communication' => [
-            [$pending('admission-enquiries'), 'Admission Enquiries', 'admissions.view', 'mail',  true],
-            [$pending('contact-enquiries'),   'Contact Enquiries',   'contact.view',    'mail',  true],
+            ['/admin/enquiries/admission',    'Admission Enquiries', 'admissions.view', 'mail',  false],
+            ['/admin/enquiries/contact',      'Contact Enquiries',   'contact.view',    'mail',  false],
         ],
         'Administration' => [
-            ['/admin/users/index.php',       'Users',               'users.view',    'users',   false],
-            ['/admin/roles/index.php',       'Roles &amp; Permissions', 'roles.view',    'roles',   false],
-            ['/admin/audit/index.php',       'Audit Logs',          'audit.view',    'audit',   false],
-            ['/admin/settings/index.php',    'Settings',            'settings.view', 'gear',    false],
+            ['/admin/users/',       'Users',               'users.view',    'users',   false],
+            ['/admin/roles/',       'Roles &amp; Permissions', 'roles.view',    'roles',   false],
+            ['/admin/audit/',       'Audit Logs',          'audit.view',    'audit',   false],
+            ['/admin/settings/',    'Settings',            'settings.view', 'gear',    false],
         ],
     ];
 }

@@ -20,4 +20,4 @@ $uid = (int) $u['id'];
 audit_log('LOGOUT', 'auth', 'Signed out of the administration area.', 'success', $uid);
 session_revoke_current();
 session_abandon();
-json_out(true, 'Signed out.', ['redirect' => '/admin/login.php']);
+json_out(true, 'Signed out.', ['redirect' => '/admin/login']);

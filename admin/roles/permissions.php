@@ -15,7 +15,7 @@ $sel = (string) ($_GET['role'] ?? '');
 if (!v_int_id($sel)) $sel = (string) ($roles[1]['id'] ?? $roles[0]['id']);   // default: second role
 $role = null;
 foreach ($roles as $r) if ((int) $r['id'] === (int) $sel) $role = $r;
-if (!$role) redirect('/admin/roles/index.php');
+if (!$role) redirect('/admin/roles/');
 $readonly = ($role['name'] === 'Super Admin') || !can('roles.manage');
 
 $perms = db()->query('SELECT slug, module, action FROM permissions ORDER BY module, FIELD(action,"view","create","edit","delete","publish","manage"), id')->fetchAll();
@@ -28,7 +28,7 @@ $actions = ['view', 'create', 'edit', 'delete', 'publish', 'manage'];
 $modules = [];
 foreach ($perms as $p) $modules[$p['module']][$p['action']] = $p['slug'];
 
-echo '<div class="adm-toolbar"><form method="get" action="/admin/roles/permissions.php" class="adm-toolbar">'
+echo '<div class="adm-toolbar"><form method="get" action="/admin/roles/permissions" class="adm-toolbar">'
    . '<div class="adm-field"><label for="role">Role</label><select class="adm-control" id="role" name="role" data-autosubmit>';
 foreach ($roles as $r) {
     echo '<option value="' . (int) $r['id'] . '"' . ((int) $r['id'] === (int) $sel ? ' selected' : '') . '>' . e($r['name']) . '</option>';
@@ -60,7 +60,7 @@ foreach ($modules as $mod => $byAction) {
 echo '</tbody></table></div>';
 if (!$readonly) {
     echo '<div class="adm-actions"><button class="adm-btn" type="submit">Save permissions</button>'
-       . '<a class="adm-btn adm-btn--ghost" href="/admin/roles/index.php">Back to roles</a></div>';
+       . '<a class="adm-btn adm-btn--ghost" href="/admin/roles/">Back to roles</a></div>';
 }
 echo '</form></div>';
 echo '<p class="adm-hint">Changes apply from each user&rsquo;s next request (permission caches are versioned).</p>';

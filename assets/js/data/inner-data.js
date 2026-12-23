@@ -2,9 +2,9 @@
    HOLY CROSS GIRLS SCHOOL — INNER-PAGE DATA LAYER (Stage 3)
    -------------------------------------------------------------
    Mock data for the dynamic-ready areas of the internal pages:
-     faculty      -> /academics/faculty.html         (directory + filters)
-     departments  -> /academics/departments.html     (directory + detail pages)
-     documents    -> /academics/cbse-curriculum.html (official documents)
+     faculty      -> /academics/faculty         (directory + filters)
+     departments  -> /academics/departments     (directory + detail pages)
+     documents    -> /academics/cbse-curriculum (official documents)
 
    Every field is PLACEHOLDER content marked as such in the UI.
    Nothing here is factual information about the school.

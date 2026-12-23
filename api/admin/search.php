@@ -1,7 +1,7 @@
 <?php
 /**
  * HOLY CROSS GIRLS SCHOOL CMS — admin global search (Stage 12)
- * GET /api/admin/search.php?q=<2..60 chars>[&group=<module>]
+ * GET /api/admin/search?q=<2..60 chars>[&group=<module>]
  *
  * Permission-aware cross-module search for the topbar search overlay.
  *  - every module group is included only if the caller holds its .view
@@ -29,21 +29,21 @@ $groupWanted = preg_match('/^[a-z]+$/', (string) ($_GET['group'] ?? '')) ? (stri
 /* module → permission, table, searchable columns, sub-line column, admin URL */
 $modules = [
     'news'         => ['label' => 'News',         'perm' => 'news.view',         'table' => 'news',
-                       'cols' => ['title', 'excerpt'],                 'sub' => 'category',        'url' => '/admin/news/edit.php?id='],
+                       'cols' => ['title', 'excerpt'],                 'sub' => 'category',        'url' => '/admin/news/edit?id='],
     'events'       => ['label' => 'Events',       'perm' => 'events.view',       'table' => 'events',
-                       'cols' => ['title', 'short_description'],       'sub' => 'category',        'url' => '/admin/events/edit.php?id='],
+                       'cols' => ['title', 'short_description'],       'sub' => 'category',        'url' => '/admin/events/edit?id='],
     'notices'      => ['label' => 'Notices',      'perm' => 'notices.view',      'table' => 'notices',
-                       'cols' => ['title'],                            'sub' => 'notice_type',     'url' => '/admin/notices/edit.php?id='],
+                       'cols' => ['title'],                            'sub' => 'notice_type',     'url' => '/admin/notices/edit?id='],
     'circulars'    => ['label' => 'Circulars',    'perm' => 'circulars.view',    'table' => 'circulars',
-                       'cols' => ['title', 'description', 'circular_number'], 'sub' => 'circular_number', 'url' => '/admin/circulars/edit.php?id='],
+                       'cols' => ['title', 'description', 'circular_number'], 'sub' => 'circular_number', 'url' => '/admin/circulars/edit?id='],
     'gallery'      => ['label' => 'Gallery',      'perm' => 'gallery.view',      'table' => 'gallery_albums',
-                       'cols' => ['title', 'description'],             'sub' => 'category',        'url' => '/admin/gallery/edit.php?id='],
+                       'cols' => ['title', 'description'],             'sub' => 'category',        'url' => '/admin/gallery/edit?id='],
     'downloads'    => ['label' => 'Downloads',    'perm' => 'downloads.view',    'table' => 'downloads',
-                       'cols' => ['title', 'description', 'original_filename'], 'sub' => 'category', 'url' => '/admin/downloads/edit.php?id='],
+                       'cols' => ['title', 'description', 'original_filename'], 'sub' => 'category', 'url' => '/admin/downloads/edit?id='],
     'achievements' => ['label' => 'Achievements', 'perm' => 'achievements.view', 'table' => 'achievements',
-                       'cols' => ['title', 'description', 'student_name', 'team_name'], 'sub' => 'achievement_type', 'url' => '/admin/achievements/edit.php?id='],
+                       'cols' => ['title', 'description', 'student_name', 'team_name'], 'sub' => 'achievement_type', 'url' => '/admin/achievements/edit?id='],
     'users'        => ['label' => 'Users',        'perm' => 'users.view',        'table' => 'users',
-                       'cols' => ['name', 'email', 'username'],        'sub' => 'email',           'url' => '/admin/users/view.php?id='],
+                       'cols' => ['name', 'email', 'username'],        'sub' => 'email',           'url' => '/admin/users/view?id='],
 ];
 
 $like = '%' . addcslashes($q, '\\%_') . '%';

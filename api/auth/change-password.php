@@ -41,4 +41,4 @@ $st = db()->prepare('UPDATE users SET password_hash = ?, must_change_password = 
 $st->execute([password_hash($pw, PASSWORD_DEFAULT), now_mysql(), $uid]);
 session_revoke_user($uid, true);                 // keep this session, drop the rest
 audit_log('PASSWORD_CHANGED', 'auth', 'Password changed from the account screen.', 'success', $uid);
-json_out(true, 'Your password has been changed.', ['redirect' => '/admin/profile.php']);
+json_out(true, 'Your password has been changed.', ['redirect' => '/admin/profile']);

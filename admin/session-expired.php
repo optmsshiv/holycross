@@ -12,5 +12,5 @@ echo '<div class="adm-auth__brand"><span class="adm-side__crest" aria-hidden="tr
 echo '<h1>Your session expired</h1>'
    . '<p class="adm-auth__sub">For your security, inactive sessions are closed automatically. '
    . 'No changes were lost that had already been saved.</p>'
-   . '<a class="adm-btn" href="/admin/login.php">Sign in again</a>';
+   . '<a class="adm-btn" href="/admin/login">Sign in again</a>';
 echo '</div></main></body></html>';

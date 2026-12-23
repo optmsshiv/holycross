@@ -67,6 +67,6 @@ $st->execute([now_mysql(), (int) $user['id']]);
 audit_log('LOGIN_SUCCESS', 'auth', 'Signed in to the administration area.', 'success', (int) $user['id']);
 
 $redirect = (int) $user['must_change_password'] === 1
-    ? '/admin/change-password.php?force=1'
-    : '/admin/dashboard.php';
+    ? '/admin/change-password?force=1'
+    : '/admin/dashboard';
 json_out(true, 'Signed in.', ['redirect' => $redirect]);

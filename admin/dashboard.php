@@ -35,15 +35,16 @@ echo '<section class="adm-card adm-quickbar" aria-labelledby="quick-actions-h"><
 $soon = fn(string $label, string $icon) => '<button class="adm-btn adm-btn--ghost adm-btn--soon" type="button" disabled'
     . ' title="Available in upcoming CMS module">'
     . $ic($icon) . $label . '<span class="sr-only"> — available in upcoming CMS module</span></button>';
-if (can('news.create'))     echo '<a class="adm-btn" href="/admin/news/create.php">' . $ic('news') . 'Create News</a>';
-if (can('events.create'))   echo '<a class="adm-btn" href="/admin/events/create.php">' . $ic('calendar') . 'Create Event</a>';
-if (can('notices.create'))  echo '<a class="adm-btn" href="/admin/notices/create.php">' . $ic('bell') . 'Create Notice</a>';
-if (can('circulars.create')) echo '<a class="adm-btn" href="/admin/circulars/create.php">' . $ic('doc') . 'Create Circular</a>';
-if (can('downloads.create')) echo '<a class="adm-btn adm-btn--ghost" href="/admin/downloads/create.php">' . $ic('upload') . 'Upload Document</a>';
-if (can('admissions.view')) echo $soon('View Enquiries', 'mail');
-if (can('users.create'))    echo '<a class="adm-btn adm-btn--ghost" href="/admin/users/create.php">' . $ic('users') . 'Add user</a>';
-if (can('settings.manage')) echo '<a class="adm-btn adm-btn--ghost" href="/admin/settings/index.php">' . $ic('gear') . 'Site settings</a>';
-echo '<a class="adm-btn adm-btn--ghost" href="/admin/profile.php">' . $ic('faculty') . 'My profile</a>';
+if (can('news.create'))     echo '<a class="adm-btn" href="/admin/news/create">' . $ic('news') . 'Create News</a>';
+if (can('events.create'))   echo '<a class="adm-btn" href="/admin/events/create">' . $ic('calendar') . 'Create Event</a>';
+if (can('notices.create'))  echo '<a class="adm-btn" href="/admin/notices/create">' . $ic('bell') . 'Create Notice</a>';
+if (can('circulars.create')) echo '<a class="adm-btn" href="/admin/circulars/create">' . $ic('doc') . 'Create Circular</a>';
+if (can('downloads.create')) echo '<a class="adm-btn adm-btn--ghost" href="/admin/downloads/create">' . $ic('upload') . 'Upload Document</a>';
+if (can('admissions.view')) echo '<a class="adm-btn" href="/admin/enquiries/admission">' . $ic('mail') . 'Admission enquiries</a>';
+if (can('contact.view'))    echo '<a class="adm-btn adm-btn--ghost" href="/admin/enquiries/contact">' . $ic('mail') . 'Contact messages</a>';
+if (can('users.create'))    echo '<a class="adm-btn adm-btn--ghost" href="/admin/users/create">' . $ic('users') . 'Add user</a>';
+if (can('settings.manage')) echo '<a class="adm-btn adm-btn--ghost" href="/admin/settings/">' . $ic('gear') . 'Site settings</a>';
+echo '<a class="adm-btn adm-btn--ghost" href="/admin/profile">' . $ic('faculty') . 'My profile</a>';
 echo '</div></section>';
 
 /* ---------- real, DB-backed statistics (Stage 8 tables) ---------- */
@@ -57,14 +58,20 @@ $todayEvents = (int) $st->fetchColumn();
 $st = db()->prepare('SELECT COUNT(*) FROM sessions WHERE expires_at > ?');
 $st->execute([now_mysql()]);
 $liveSessions = (int) $st->fetchColumn();
+require_once __DIR__ . '/../includes/enquiries.php';
+$enqCounts = enq_new_counts();
+$newEnq = array_sum($enqCounts);
+$canEnq = can('admissions.view') || can('contact.view');
 
 echo '<div class="adm-grid adm-grid--4">';
-foreach ([
+$statCards = [
     [$activeUsers,  'Active accounts',    'users',  ''],
     [$roleCount,    'Roles configured',   'roles',  ''],
     [$todayEvents,  'Audit events today', 'audit',  ''],
     [$liveSessions, 'Live sessions',      'shield', ''],
-] as [$n, $label, $icon, $note]) {
+];
+if ($canEnq) $statCards[] = [$newEnq, 'New enquiries', 'mail', 'awaiting response'];
+foreach ($statCards as [$n, $label, $icon, $note]) {
     echo '<div class="adm-card adm-stat">'
        . '<span class="adm-stat__ic" aria-hidden="true">' . $ic($icon) . '</span>'
        . '<span class="adm-stat__body">'
@@ -85,13 +92,13 @@ $publicCount = function (string $module, string $extra = ''): int {
     return (int) $st->fetchColumn();
 };
 $moduleCards = [
-    ['news',     'Published News',   $publicCount('news'),                                    'news.view',      '/admin/news/index.php',     'Live on the public site', 'news'],
-    ['events',   'Upcoming Events',  $publicCount('events', ' AND t.event_date >= CURDATE()'), 'events.view',    '/admin/events/index.php?when=upcoming', 'From today onward', 'calendar'],
-    ['notices',  'Active Notices',   $publicCount('notices'),                                 'notices.view',   '/admin/notices/index.php',  'Published and not expired', 'bell'],
-    ['circulars','Recent Circulars', $publicCount('circulars', ' AND t.published_at >= DATE_SUB(NOW(), INTERVAL 30 DAY)'), 'circulars.view', '/admin/circulars/index.php', 'Published in the last 30 days', 'doc'],
-    ['gallery',  'Published Gallery Albums',  $publicCount('gallery'),      'gallery.view',      '/admin/gallery/index.php',      'Live on the public site', 'image'],
-    ['downloads','Published Downloads',       $publicCount('downloads'),    'downloads.view',    '/admin/downloads/index.php',    'Live on the public site', 'download'],
-    ['achievements','Published Achievements', $publicCount('achievements'), 'achievements.view', '/admin/achievements/index.php', 'Live on the public site', 'trophy'],
+    ['news',     'Published News',   $publicCount('news'),                                    'news.view',      '/admin/news/',     'Live on the public site', 'news'],
+    ['events',   'Upcoming Events',  $publicCount('events', ' AND t.event_date >= CURDATE()'), 'events.view',    '/admin/events/?when=upcoming', 'From today onward', 'calendar'],
+    ['notices',  'Active Notices',   $publicCount('notices'),                                 'notices.view',   '/admin/notices/',  'Published and not expired', 'bell'],
+    ['circulars','Recent Circulars', $publicCount('circulars', ' AND t.published_at >= DATE_SUB(NOW(), INTERVAL 30 DAY)'), 'circulars.view', '/admin/circulars/', 'Published in the last 30 days', 'doc'],
+    ['gallery',  'Published Gallery Albums',  $publicCount('gallery'),      'gallery.view',      '/admin/gallery/',      'Live on the public site', 'image'],
+    ['downloads','Published Downloads',       $publicCount('downloads'),    'downloads.view',    '/admin/downloads/',    'Live on the public site', 'download'],
+    ['achievements','Published Achievements', $publicCount('achievements'), 'achievements.view', '/admin/achievements/', 'Live on the public site', 'trophy'],
 ];
 echo '<section class="adm-card" id="content-modules" aria-labelledby="content-modules-h">'
    . '<div class="adm-sect__head"><h2 id="content-modules-h">Website content</h2>'
@@ -117,7 +124,7 @@ echo '<section class="adm-card adm-activity" id="recent-activity" aria-labelledb
 echo adm_page_header([
     'title' => 'Recent activity',
     'primary_action' => can('audit.view')
-        ? ['label' => 'View all activity', 'href' => '/admin/audit/index.php']
+        ? ['label' => 'View all activity', 'href' => '/admin/audit/']
         : null,
 ]);
 if (can('audit.view')) {

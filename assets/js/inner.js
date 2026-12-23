@@ -65,15 +65,15 @@
       if (empty) empty.hidden = true;
       grid.innerHTML = list.map(function (f) {
         return '<article class="card card--faculty">' +
-          '<a class="card__media media-zoom" href="' + ROOT + 'academics/faculty/profile.html?id=' + encodeURIComponent(f.id) + '" aria-label="Profile: ' + esc(f.name) + '">' +
+          '<a class="card__media media-zoom" href="' + ROOT + 'academics/faculty/profile?id=' + encodeURIComponent(f.id) + '" aria-label="Profile: ' + esc(f.name) + '">' +
             '<img src="' + esc(ROOT + f.photo) + '" alt="' + esc(f.alt) + '" loading="lazy" width="900" height="1200">' +
           "</a>" +
           '<div class="card__body">' +
-            '<h3 class="card__title"><a href="' + ROOT + 'academics/faculty/profile.html?id=' + encodeURIComponent(f.id) + '" style="color:inherit">' + esc(f.name) + "</a></h3>" +
+            '<h3 class="card__title"><a href="' + ROOT + 'academics/faculty/profile?id=' + encodeURIComponent(f.id) + '" style="color:inherit">' + esc(f.name) + "</a></h3>" +
             '<div class="faculty-role">' + esc(f.designation) + "</div>" +
             '<div class="faculty-dept">' + esc(f.department) + " · " + esc(f.qualification) + "</div>" +
             '<div class="faculty-line" aria-hidden="true"></div>' +
-            '<a class="card__more" href="' + ROOT + 'academics/faculty/profile.html?id=' + encodeURIComponent(f.id) + '">View profile ' + ic("i-arrow-right") + "</a>" +
+            '<a class="card__more" href="' + ROOT + 'academics/faculty/profile?id=' + encodeURIComponent(f.id) + '">View profile ' + ic("i-arrow-right") + "</a>" +
           "</div>" +
         "</article>";
       }).join("");
@@ -129,7 +129,7 @@
       if (q) q.focus();
     });
 
-    /* deep link: faculty.html?dept=Science */
+    /* deep link: faculty?dept=Science */
     try {
       var params = new URLSearchParams(window.location.search);
       var d = params.get("dept");
@@ -163,7 +163,7 @@
           '<h3 class="card__title">' + esc(d.name) + "</h3>" +
           '<p class="card__excerpt">' + esc(d.desc) + "</p>" +
           '<div class="dept-head">' + ic("i-users") + "<span>Head / Coordinator — <b>" + esc(d.head) + "</b></span></div>" +
-          '<a class="card__more" href="' + ROOT + 'academics/departments/' + esc(d.slug) + '.html">Explore department ' + ic("i-arrow-right") + "</a>" +
+          '<a class="card__more" href="' + ROOT + 'academics/departments/' + esc(d.slug) + '">Explore department ' + ic("i-arrow-right") + "</a>" +
         "</div>" +
       "</article>";
     }).join("");

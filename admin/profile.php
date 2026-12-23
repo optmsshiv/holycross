@@ -24,7 +24,7 @@ echo '<div class="adm-card"><h2>Edit profile</h2>'
    . csrf_field()
    . adm_field('name', 'Display name', 'text', $u['name'], true)
    . '<div class="adm-actions"><button class="adm-btn" type="submit">Save name</button>'
-   . '<a class="adm-btn adm-btn--ghost" href="/admin/change-password.php">Change password</a></div>'
+   . '<a class="adm-btn adm-btn--ghost" href="/admin/change-password">Change password</a></div>'
    . '</form></div>';
 echo '</div>';
 

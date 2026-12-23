@@ -1,6 +1,6 @@
 <?php
 /**
- * Album image manager (Stage 11) — /admin/gallery/images.php?id={album}
+ * Album image manager (Stage 11) — /admin/gallery/images?id={album}
  * Upload (multiple), edit metadata, reorder (buttons + drag & drop) and
  * soft-delete album photos. Business logic lives in includes/cms.php and
  * the /api/gallery/image_*.php endpoints; this page is presentation only.
@@ -11,13 +11,13 @@ require_once __DIR__ . '/../includes/layout.php';
 require_once __DIR__ . '/../includes/cms_pages.php';
 
 $albumId = (int) ($_GET['id'] ?? 0);
-admin_page_start('Album images', [['label' => 'Gallery', 'href' => '/admin/gallery/index.php'], 'Images']);
+admin_page_start('Album images', [['label' => 'Gallery', 'href' => '/admin/gallery/'], 'Images']);
 require_permission('gallery_images.view');
 
 $album = $albumId > 0 ? cms_get('gallery', $albumId) : null;
 if (!$album) {
     echo adm_error_state('server', 'This album does not exist (or was deleted).',
-        '<a class="adm-btn adm-btn--sm" href="/admin/gallery/index.php">Back to Gallery</a>');
+        '<a class="adm-btn adm-btn--sm" href="/admin/gallery/">Back to Gallery</a>');
     admin_page_end();
     return;
 }
@@ -33,8 +33,8 @@ $images = $st->fetchAll();
 echo admin_page_header([
     'title' => 'Images: ' . $album['title'],
     'description' => count($images) . ' image' . (count($images) === 1 ? '' : 's') . ' · Album status: ' . ucfirst((string) $album['status']),
-    'primary_action' => can('gallery.edit') ? ['label' => 'Edit album', 'href' => '/admin/gallery/edit.php?id=' . $albumId] : null,
-    'secondary_action' => ['label' => 'Back to album', 'href' => '/admin/gallery/view.php?id=' . $albumId],
+    'primary_action' => can('gallery.edit') ? ['label' => 'Edit album', 'href' => '/admin/gallery/edit?id=' . $albumId] : null,
+    'secondary_action' => ['label' => 'Back to album', 'href' => '/admin/gallery/view?id=' . $albumId],
 ]);
 
 if ($canAdd) {

@@ -27,4 +27,4 @@ require_permission($id === null ? 'downloads.create' : 'downloads.edit');
 $res = cms_save('downloads', $in, $me, $id);
 if ($res['errors']) json_out(false, 'Please review the highlighted fields.', [], $res['errors'], 422);
 json_out(true, $id === null ? 'Document created successfully.' : 'Document saved successfully.',
-    ['id' => $res['id'], 'slug' => $res['slug'], 'status' => $res['status'], 'redirect' => '/admin/downloads/index.php']);
+    ['id' => $res['id'], 'slug' => $res['slug'], 'status' => $res['status'], 'redirect' => '/admin/downloads/']);

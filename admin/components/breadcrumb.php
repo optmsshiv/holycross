@@ -7,7 +7,7 @@ declare(strict_types=1);
 
 function admin_breadcrumb(array $crumbs): string {
     $h = '<nav class="adm-crumbs" aria-label="Breadcrumb"><ol>';
-    $h .= '<li><a href="/admin/dashboard.php">Dashboard</a></li>';
+    $h .= '<li><a href="/admin/dashboard">Dashboard</a></li>';
     foreach ($crumbs as $c) {
         if (is_array($c) && !empty($c['href'])) {
             $h .= '<li><a href="' . e_url((string) $c['href']) . '">' . e((string) ($c['label'] ?? '')) . '</a></li>';

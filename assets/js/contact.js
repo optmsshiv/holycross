@@ -9,7 +9,7 @@
   "use strict";
   var form = document.getElementById("contactForm");
   if (!form) return;
-  var DEMO = true;
+  var DEMO = false; /* Step 9: live endpoint wired */
   var btn = document.getElementById("contactSubmit");
   var summary = document.getElementById("contactSummary");
   var success = document.getElementById("contactSuccess");
@@ -70,11 +70,21 @@
         if (!REDUCED && success) success.classList.add("is-in");
       }, 1000);
     } else {
-      /* Stage 6: fetch("api/contact.php", {method:"POST", body:new FormData(form)})
-         .then(ok -> success) .catch(network/server -> failure) */
-      show(failure, true);
-      if (failureText) failureText.textContent = "The message could not be sent. Please try again.";
-      setBusy(false);
+      /* Step 9 — real endpoint: public, honeypot + per-IP rate limited server-side. */
+      fetch("/api/public/contact-enquiry.php", { method: "POST", body: new FormData(form) })
+        .then(function (r) { if (!r.ok) throw { server: true }; return r.json(); })
+        .then(function () {
+          setBusy(false);
+          show(form, false); show(success, true);
+          if (!REDUCED && success) success.classList.add("is-in");
+        })
+        .catch(function (err) {
+          setBusy(false);
+          show(failure, true);
+          if (failureText) failureText.textContent = (err && err.server)
+            ? "The message could not be sent. Please try again."
+            : "We couldn't reach the server. Please check your connection and try again.";
+        });
     }
   });
   var reset = document.getElementById("resetContact");

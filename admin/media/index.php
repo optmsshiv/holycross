@@ -59,10 +59,10 @@ echo '</div>';
 
 /* ---- toolbar: search + filters + orphan cleanup ---- */
 echo '<div class="adm-card cms-toolbar-card med-toolbar">';
-echo adm_search_bar(['action' => '/admin/media/index.php', 'q' => $q,
+echo adm_search_bar(['action' => '/admin/media/', 'q' => $q,
     'placeholder' => 'Search stored file name…',
     'hidden' => array_filter(['kind' => $kind, 'usage' => $usage])]);
-echo '<form class="adm-filters" method="get" action="/admin/media/index.php">';
+echo '<form class="adm-filters" method="get" action="/admin/media/">';
 if ($q !== '') echo '<input type="hidden" name="q" value="' . e($q) . '">';
 foreach ([
     ['name' => 'kind', 'label' => 'Type', 'value' => $kind,

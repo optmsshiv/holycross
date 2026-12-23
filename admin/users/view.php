@@ -8,11 +8,11 @@ admin_page_start('User Details', ['Users', 'Details']);
 require_permission('users.view');
 
 $id = $_GET['id'] ?? '';
-if (!v_int_id($id)) redirect('/admin/users/index.php');
+if (!v_int_id($id)) redirect('/admin/users/');
 $st = db()->prepare('SELECT u.*, r.name AS role_name FROM users u JOIN roles r ON r.id = u.role_id WHERE u.id = ?');
 $st->execute([(int) $id]);
 $u = $st->fetch();
-if (!$u) redirect('/admin/users/index.php');
+if (!$u) redirect('/admin/users/');
 $uid = (int) $u['id'];
 
 echo '<div class="adm-grid adm-grid--2">';
@@ -25,7 +25,7 @@ echo '<div class="adm-card"><h2>' . e($u['name']) . '</h2><dl class="adm-kv">'
    . '<dt>Created</dt><dd>' . e($u['created_at']) . '</dd>'
    . '<dt>Password change due</dt><dd>' . ((int) $u['must_change_password'] === 1 ? 'yes - at next sign-in' : 'no') . '</dd>'
    . '</dl><div class="adm-actions">';
-if (can('users.edit')) echo '<a class="adm-btn adm-btn--ghost" href="/admin/users/edit.php?id=' . $uid . '">Edit</a>';
+if (can('users.edit')) echo '<a class="adm-btn adm-btn--ghost" href="/admin/users/edit?id=' . $uid . '">Edit</a>';
 if (can('users.edit') && $u['status'] === 'active') {
     echo '<button class="adm-btn adm-btn--danger" type="button" data-confirm="Deactivate this account? The user will be signed out everywhere." data-confirm-title="Deactivate account" data-confirm-danger data-api="/api/users/status.php" data-payload="id=' . $uid . ';status=inactive" data-reload>Deactivate</button>';
 }

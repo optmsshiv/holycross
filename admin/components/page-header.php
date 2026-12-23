@@ -9,7 +9,7 @@
  *   echo admin_page_header([
  *     'title' => 'News',
  *     'description' => 'Manage published stories.',
- *     'primary_action'  => ['label' => 'Create News', 'href' => '/admin/news/create.php'],
+ *     'primary_action'  => ['label' => 'Create News', 'href' => '/admin/news/create'],
  *     'secondary_action'=> ['label' => 'Export', 'attrs' => 'data-export'],
  *   ]);
  */
