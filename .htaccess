@@ -84,30 +84,6 @@ ErrorDocument 404 /404.html
     RewriteCond %{REQUEST_FILENAME}.html -f
     RewriteRule ^(.+?)/?$ $1.html [L]
 
-    # ---- Step 8: extensionless admin (CMS) URLs ----
-    # Canonical form: /admin/news/ (index.php), /admin/news/edit?id=5,
-    # /admin/login, /admin/dashboard. API endpoints under /api/ keep
-    # their .php names (XHR only, never user-visible).
-    # 1) 301 legacy GET *.php admin URLs (POSTs pass through untouched
-    #    so a 301 can never convert a form POST into a GET).
-    RewriteCond %{REQUEST_METHOD} =GET
-    RewriteCond %{REQUEST_URI} !^/admin/(includes|components)/
-    RewriteCond %{REQUEST_URI} ^/admin/(.+/)?index\.php$
-    RewriteRule ^ /admin/%1 [R=301,L]
-
-    RewriteCond %{REQUEST_METHOD} =GET
-    RewriteCond %{REQUEST_URI} !^/admin/(includes|components)/
-    RewriteCond %{REQUEST_URI} ^/admin/(.+)\.php$
-    RewriteRule ^ /admin/%1 [R=301,L]
-
-    # 2) Internally serve the extensionless admin URL from its .php file.
-    RewriteCond %{REQUEST_URI} ^/admin/
-    RewriteCond %{REQUEST_URI} !^/admin/(includes|components)/
-    RewriteCond %{REQUEST_FILENAME} !-f
-    RewriteCond %{REQUEST_FILENAME} !-d
-    RewriteCond %{REQUEST_FILENAME}.php -f
-    RewriteRule ^(.+?)/?$ $1.php [L]
-
     # Server-rendered list pagination (Stage 12): /news/page/N/ /notices/page/N/
     RewriteRule ^(news|notices)/page/[0-9]{1,4}/?$ scripts/serve_list_page.php [L]
 
