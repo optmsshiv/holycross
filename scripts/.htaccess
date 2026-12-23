@@ -1,1 +1,13 @@
+# HOLY CROSS GIRLS SCHOOL CMS — scripts/ (Apache 2.4)
+# The serve_*.php files are rewrite TARGETS of the docroot .htaccess
+# (/media/…, /sitemap.xml, /download/{slug}/, pretty detail URLs and
+# /{module}/page/N/ pagination). Apache applies directory-level denies
+# to its OWN internal rewrites, so a blanket deny here 403s every
+# rewritten public URL on Apache hosts (dev router never hits this).
+# Therefore: deny everything by default, then grant exactly the five
+# front-controller scripts. CLI-only tools (setup_admin.php) and any
+# future script stay web-denied.
 Require all denied
+<FilesMatch "^serve_(media|detail|download|sitemap|list_page)\.php$">
+    Require all granted
+</FilesMatch>
