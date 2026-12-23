@@ -22,6 +22,7 @@ $tabs = [
     'website'       => 'Website',
     'notifications' => 'Notifications',
     'security'      => 'Security',
+    'email'         => 'E-mail',
     'seo'           => 'SEO',
     'media'         => 'Media',
 ];
@@ -90,12 +91,47 @@ if ($tab === 'general') {
     }
     echo '</div>';
 
+} elseif ($tab === 'email') {
+    require_once __DIR__ . '/../../includes/mail.php';
+    $s = mail_status_summary();
+    echo '<div class="adm-card"><h2>E-mail (SMTP)</h2>'
+       . '<p class="adm-hint">Outgoing mail for password resets and future notifications. '
+       . 'Configuration lives in <code>website/.env</code> (secrets never go in the database); '
+       . 'this panel shows the live status and can send a test message.</p>';
+    echo '<div class="adm-grid adm-grid--4" style="margin:14px 0">';
+    $chip = fn(string $n, string $l, string $icon): string =>
+        '<div class="adm-card adm-stat"><span class="adm-stat__ic" aria-hidden="true"><svg><use href="#i-' . $icon . '"/></svg></span>'
+      . '<span class="adm-stat__body"><span class="adm-stat__n" style="font-size:17px;line-height:1.3">' . e($n) . '</span>'
+      . '<span class="adm-stat__l">' . e($l) . '</span></span></div>';
+    echo $chip($s['configured'] ? 'Configured' : ($s['enabled'] ? 'Incomplete' : 'Disabled'), 'Mail status', $s['configured'] ? 'check' : 'alert');
+    echo $chip($s['transport'], 'Transport', 'upload');
+    echo $chip($s['host'], 'SMTP server', 'gear');
+    echo $chip($s['from'], 'From address', 'mail');
+    echo '</div>';
+    if ($s['configured']) {
+        echo '<p class="adm-hint" style="color:var(--ok)">Mail is enabled and the placeholders were replaced. '
+           . 'Password-reset e-mails are delivered through this transport.</p>';
+        if ($canManage) {
+            echo '<button class="adm-btn" type="button" data-api="/api/settings/test-mail.php" '
+               . 'data-confirm="Send a test message to your own account e-mail address?" data-confirm-title="Send test e-mail" '
+               . 'data-confirm-ok="Send test">Send test e-mail</button>';
+        }
+    } else {
+        echo adm_empty_state('Outgoing mail is not configured yet.',
+            'Set these keys in website/.env (File Manager on the live host), then reload this page: '
+            . 'HCG_MAIL_ENABLED=1, HCG_MAIL_TRANSPORT=smtp, HCG_MAIL_SMTP_HOST, HCG_MAIL_SMTP_PORT, '
+            . 'HCG_MAIL_SMTP_ENC (none|starttls|ssl), HCG_MAIL_SMTP_USER, HCG_MAIL_SMTP_PASS, '
+            . 'HCG_MAIL_FROM_NAME, HCG_MAIL_FROM_ADDRESS. Until then password resets keep their '
+            . 'current behaviour and no e-mail is sent.', 'mail');
+    }
+    echo '</div>';
+
 } else {
     $pending = [
         'website'       => ['Website', 'Header/footer text, menu overrides and theme wiring activate when the public site starts reading the settings table.'],
         'notifications' => ['Notifications', 'E-mail/digest preferences for admins. The in-admin notification foundation already exists (bell in the topbar); delivery preferences arrive with the communication modules.'],
         'seo'           => ['SEO', 'Default meta titles/descriptions, sitemap and robots controls arrive with the content modules.'],
-        'media'         => ['Media', 'Upload limits, allowed types and image sizes. The validation foundation exists in includes/upload.php; the media library UI arrives with the Gallery/Downloads modules.'],
+        'media'         => ['Media', 'Upload limits, allowed types and image sizes. The validation foundation exists in includes/upload.php; the Media Library (Step 4) already covers browsing, usage and orphan cleanup.'],
     ][$tab];
     echo '<div class="adm-card"><h2>' . e($pending[0]) . '</h2>'
        . adm_empty_state('Module not yet configured', $pending[1], 'info')

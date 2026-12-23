@@ -10,6 +10,7 @@ require_once __DIR__ . '/../../includes/session.php';
 require_once __DIR__ . '/../../includes/csrf.php';
 require_once __DIR__ . '/../../includes/validation.php';
 require_once __DIR__ . '/../../includes/security_headers.php';
+require_once __DIR__ . '/../../includes/mail.php';
 
 send_security_headers();
 session_bootstrap();
@@ -45,12 +46,27 @@ if ($user) {
     $st->execute([(int) $user['id'], $hash, date('Y-m-d H:i:s', time() + $ttl * 60), client_ip(), now_mysql()]);
 
     $link = app_url('/admin/reset-password.php?token=' . $raw);
-    if (APP_ENV !== 'production') {
-        /* DEV-ONLY mail substitute. Production: send via MAIL_* (SMTP). */
+    if (mail_is_configured()) {
+        /* Step 5: real delivery through the SMTP layer. */
+        $tpl = mail_render(
+            'Password reset requested',
+            'We received a request to reset the password for this account. Use the button below within '
+                . sec_policy()['reset_token_ttl_minutes'] . ' minutes. If you did not ask for this, ignore this message.',
+            '', $link, 'Choose a new password'
+        );
+        $m = mail_send($email, 'Password reset for the Holy Cross Girls School CMS', $tpl['text'], $tpl['html']);
+        audit_log('PASSWORD_RESET_REQUESTED', 'auth', $m['ok']
+            ? 'A password reset link was issued and e-mailed via ' . $m['transport'] . '.'
+            : 'A password reset link was issued but e-mail delivery failed: ' . $m['error'],
+            $m['ok'] ? 'success' : 'failure', (int) $user['id']);
+    } elseif (APP_ENV !== 'production') {
+        /* DEV-ONLY mail substitute while SMTP is unconfigured. */
         @file_put_contents(VAR_DIR . '/logs/reset-links.log',
             date('c') . ' reset-link for ' . $email . ' : ' . $link . PHP_EOL, FILE_APPEND | LOCK_EX);
+        audit_log('PASSWORD_RESET_REQUESTED', 'auth', 'A password reset link was issued.', 'success', (int) $user['id']);
+    } else {
+        audit_log('PASSWORD_RESET_REQUESTED', 'auth', 'A password reset link was issued (no mail transport configured).', 'success', (int) $user['id']);
     }
-    audit_log('PASSWORD_RESET_REQUESTED', 'auth', 'A password reset link was issued.', 'success', (int) $user['id']);
 } else {
     audit_log('PASSWORD_RESET_REQUESTED', 'auth', 'Reset requested for an unknown or inactive address (no action).', 'failure');
 }
