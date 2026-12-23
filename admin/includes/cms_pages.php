@@ -124,14 +124,29 @@ function cms_render_index(string $module): void {
 
     /* table */
     echo '<div class="adm-card">';
+    /* Step 4 fix: every list row shows its media — image thumbnail for
+       image/attachment modules, doc icon for documents, dashed slot when
+       the record has none. Presentation only; sources = module config. */
+    $mediaCell = function (array $r) use ($mod): string {
+        $url = '';
+        if (!empty($mod['image_field'])) $url = (string) ($r[$mod['image_field']] ?? '');
+        if ($url === '' && !empty($mod['attachment_field'])) $url = (string) ($r[$mod['attachment_field']] ?? '');
+        if ($url !== '' && preg_match('/\.(jpe?g|png|webp)$/i', $url)) {
+            return '<span class="adm-thumb"><img src="' . e_url($url) . '" alt="" loading="lazy"></span>';
+        }
+        if ($url !== '') {
+            return '<span class="adm-thumb adm-thumb--doc" title="' . e(strtoupper((string) pathinfo($url, PATHINFO_EXTENSION))) . ' document"><svg aria-hidden="true"><use href="#i-doc"/></svg></span>';
+        }
+        return '<span class="adm-thumb adm-thumb--none" aria-hidden="true"></span>';
+    };
     $columns = match ($module) {
-        'news'      => [['label' => 'Title'], ['label' => 'Category'], ['label' => 'Status'], ['label' => 'Author'], ['label' => 'Published'], ['label' => 'Updated'], ['label' => 'Actions']],
-        'events'    => [['label' => 'Event'], ['label' => 'Date'], ['label' => 'Location'], ['label' => 'Category'], ['label' => 'Status'], ['label' => 'Updated'], ['label' => 'Actions']],
-        'notices'   => [['label' => 'Notice'], ['label' => 'Type'], ['label' => 'Published'], ['label' => 'Expiry'], ['label' => 'Attachment'], ['label' => 'Status'], ['label' => 'Actions']],
-        'circulars' => [['label' => 'Circular Number'], ['label' => 'Title'], ['label' => 'Category'], ['label' => 'Issued Date'], ['label' => 'Attachment'], ['label' => 'Status'], ['label' => 'Actions']],
-        'gallery'   => [['label' => 'Album'], ['label' => 'Category'], ['label' => 'Event Date'], ['label' => 'Images'], ['label' => 'Status'], ['label' => 'Updated'], ['label' => 'Actions']],
-        'downloads' => [['label' => 'Title'], ['label' => 'Category'], ['label' => 'File Type'], ['label' => 'Size'], ['label' => 'Downloads'], ['label' => 'Status'], ['label' => 'Updated'], ['label' => 'Actions']],
-        'achievements' => [['label' => 'Achievement'], ['label' => 'Type'], ['label' => 'Date'], ['label' => 'Category'], ['label' => 'Status'], ['label' => 'Updated'], ['label' => 'Actions']],
+        'news'      => [['label' => 'Media', 'class' => 'adm-col-media'], ['label' => 'Title'], ['label' => 'Category'], ['label' => 'Status'], ['label' => 'Author'], ['label' => 'Published'], ['label' => 'Updated'], ['label' => 'Actions']],
+        'events'    => [['label' => 'Media', 'class' => 'adm-col-media'], ['label' => 'Event'], ['label' => 'Date'], ['label' => 'Location'], ['label' => 'Category'], ['label' => 'Status'], ['label' => 'Updated'], ['label' => 'Actions']],
+        'notices'   => [['label' => 'Media', 'class' => 'adm-col-media'], ['label' => 'Notice'], ['label' => 'Type'], ['label' => 'Published'], ['label' => 'Expiry'], ['label' => 'Attachment'], ['label' => 'Status'], ['label' => 'Actions']],
+        'circulars' => [['label' => 'Media', 'class' => 'adm-col-media'], ['label' => 'Circular Number'], ['label' => 'Title'], ['label' => 'Category'], ['label' => 'Issued Date'], ['label' => 'Attachment'], ['label' => 'Status'], ['label' => 'Actions']],
+        'gallery'   => [['label' => 'Media', 'class' => 'adm-col-media'], ['label' => 'Album'], ['label' => 'Category'], ['label' => 'Event Date'], ['label' => 'Images'], ['label' => 'Status'], ['label' => 'Updated'], ['label' => 'Actions']],
+        'downloads' => [['label' => 'Media', 'class' => 'adm-col-media'], ['label' => 'Title'], ['label' => 'Category'], ['label' => 'File Type'], ['label' => 'Size'], ['label' => 'Downloads'], ['label' => 'Status'], ['label' => 'Updated'], ['label' => 'Actions']],
+        'achievements' => [['label' => 'Media', 'class' => 'adm-col-media'], ['label' => 'Achievement'], ['label' => 'Type'], ['label' => 'Date'], ['label' => 'Category'], ['label' => 'Status'], ['label' => 'Updated'], ['label' => 'Actions']],
     };
     $tbl = [];
     foreach ($rows as $r) {
@@ -160,23 +175,23 @@ function cms_render_index(string $module): void {
             ? '<a class="adm-rowlink" href="' . e_url($path) . '" target="_blank" rel="noopener">' . e($name ?: 'Document') . '</a>'
             : '<span class="adm-muted">—</span>';
         $cells = match ($module) {
-            'news' => [$titleCell, e($r['category']), $statusCell, e($r['author_name'] ?? $r['created_by_name'] ?? '—'),
+            'news' => [$mediaCell($r), $titleCell, e($r['category']), $statusCell, e($r['author_name'] ?? $r['created_by_name'] ?? '—'),
                        cms_date_short($r['published_at']), cms_date_short($r['updated_at']), $actions],
-            'events' => [$titleCell, e(cms_fmt_date($r['event_date'])) . ($r['start_time'] ? '<br><small>' . e(date('g:i a', strtotime((string) $r['start_time']))) . '</small>' : ''),
+            'events' => [$mediaCell($r), $titleCell, e(cms_fmt_date($r['event_date'])) . ($r['start_time'] ? '<br><small>' . e(date('g:i a', strtotime((string) $r['start_time']))) . '</small>' : ''),
                          e($r['location'] ?: '—'), e($r['category']), $statusCell, cms_date_short($r['updated_at']), $actions],
-            'notices' => [$titleCell, e($r['notice_type']), cms_date_short($r['published_at']),
+            'notices' => [$mediaCell($r), $titleCell, e($r['notice_type']), cms_date_short($r['published_at']),
                           $r['expiry_date'] ? e(cms_fmt_date($r['expiry_date'])) . (strtotime((string) $r['expiry_date']) < strtotime('today') ? ' <span class="adm-badge adm-badge--failed">Expired</span>' : '') : '<span class="adm-muted">No expiry</span>',
                           $att($r['attachment'], $r['attachment_name']), $statusCell, $actions],
-            'circulars' => [e($r['circular_number'] ?: '—'), $titleCell, e($r['category']), e(cms_fmt_date($r['issued_date'])),
+            'circulars' => [$mediaCell($r), e($r['circular_number'] ?: '—'), $titleCell, e($r['category']), e(cms_fmt_date($r['issued_date'])),
                             $att($r['attachment'], $r['attachment_name']), $statusCell, $actions],
-            'gallery' => [$titleCell, e((string) ($r['category'] ?: '—')), cms_date_short($r['event_date']),
+            'gallery' => [$mediaCell($r), $titleCell, e((string) ($r['category'] ?: '—')), cms_date_short($r['event_date']),
                           '<span class="adm-badge adm-badge--neutral">' . (int) ($r['image_count'] ?? 0) . ' image' . ((int) ($r['image_count'] ?? 0) === 1 ? '' : 's') . '</span>',
                           $statusCell, cms_date_short($r['updated_at']), $actions],
-            'downloads' => [$titleCell, e((string) ($r['category'] ?: '—')),
+            'downloads' => [$mediaCell($r), $titleCell, e((string) ($r['category'] ?: '—')),
                             ($r['file_type'] ? '<span class="adm-badge adm-badge--neutral">' . e(strtoupper((string) $r['file_type'])) . '</span>' : '<span class="adm-muted">—</span>'),
                             e($r['file_size'] ? cms_fmt_bytes((int) $r['file_size']) : '—'),
                             (int) $r['download_count'], $statusCell, cms_date_short($r['updated_at']), $actions],
-            'achievements' => [$titleCell, e((string) $r['achievement_type']), cms_date_short($r['achievement_date']),
+            'achievements' => [$mediaCell($r), $titleCell, e((string) $r['achievement_type']), cms_date_short($r['achievement_date']),
                                e((string) ($r['category'] ?: '—')), $statusCell, cms_date_short($r['updated_at']), $actions],
         };
         $tbl[] = ['id' => $id, 'cells' => $cells];

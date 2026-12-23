@@ -545,15 +545,27 @@
       }
     }
     document.title = (it.title.replace(/\[|\]/g, "").trim().slice(0, 46) + " | Holy Cross Girls School New Delhi");
-    if (kind === "events") {
-      var dd = $("artDate"); if (dd) dd.textContent = it.day + " " + it.mon + " " + it.year;
-      var tm = $("artTime"); if (tm) tm.textContent = it.time;
-      var lc = $("artLoc"); if (lc) lc.textContent = it.location;
-      var sb = statusBadge(it.status), sf = $("artStatusF");
-      var stEl = $("artStatus"); if (stEl) stEl.innerHTML = sb;
-      if (sf) sf.textContent = (STATUS[it.status] || ["[Status]"])[0];
-      var img = root.querySelector(".un-detail__figure img");
-      if (img && it.image) img.src = imgSrc(it.image);
+    /* Step 4 fix: news articles must show their uploaded featured image
+       in the hero figure (previously only events/achievements hydrated). */
+    if (kind === "news" || kind === "events") {
+      var fig = root.querySelector(".un-detail__figure");
+      var img = fig ? fig.querySelector("img") : null;
+      if (img && it.image) {
+        img.src = imgSrc(it.image);
+        if (kind === "news") {
+          img.alt = it.title;
+          var fc = fig.querySelector("figcaption");
+          if (fc) fc.textContent = it.title;
+        }
+      }
+      if (kind === "events") {
+        var dd = $("artDate"); if (dd) dd.textContent = it.day + " " + it.mon + " " + it.year;
+        var tm = $("artTime"); if (tm) tm.textContent = it.time;
+        var lc = $("artLoc"); if (lc) lc.textContent = it.location;
+        var sb = statusBadge(it.status), sf = $("artStatusF");
+        var stEl = $("artStatus"); if (stEl) stEl.innerHTML = sb;
+        if (sf) sf.textContent = (STATUS[it.status] || ["[Status]"])[0];
+      }
     }
     if (kind === "circulars") {
       var no = $("artNo"); if (no) no.textContent = it.number ? "Circular: " + it.number : "";
