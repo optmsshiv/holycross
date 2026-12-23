@@ -2,3 +2,4 @@
 # local environment (never commit)
 .env
 .env.example
+var/cache/sitemap.xml
