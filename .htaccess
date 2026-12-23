@@ -1,13 +1,55 @@
-# HOLY CROSS GIRLS SCHOOL CMS — docroot .htaccess (Apache)
+# HOLY CROSS GIRLS SCHOOL CMS — docroot .htaccess (Apache 2.4, live host)
 # Mirrors public_router.php (dev server) for production Apache hosts.
+# NOTE: the dev PHP server never reads this file; everything here is
+# production-only. Keep a backup copy before editing on the live host.
 
-# Block dotfiles and non-public source artifacts
-<FilesMatch "^\.|\.(sql|md|log|ini|sh|env)$">
+# Block dotfiles and non-public source artifacts / backups
+<FilesMatch "^\.|\.(sql|md|log|ini|sh|env|zip|bak|old|orig|save|dist)$">
     Require all denied
 </FilesMatch>
 
+# ---- Step 6: host-level hardening ----
+# No directory listings, no server version footer on error pages.
+Options -Indexes
+ServerSignature Off
+
+# Baseline security headers for the PUBLIC site. Deliberately NO
+# Content-Security-Policy here: the CSP ships from PHP scoped to the
+# admin + API entry points only (includes/security_headers.php), so the
+# static Stage 1-7 site is never broken by it.
+<IfModule mod_headers.c>
+    Header always set X-Content-Type-Options "nosniff"
+    Header always set Referrer-Policy "strict-origin-when-cross-origin"
+    Header always set X-Frame-Options "SAMEORIGIN"
+    Header always set Permissions-Policy "geolocation=(), microphone=(), camera=(), payment=()"
+    Header always set Strict-Transport-Security "max-age=31536000; includeSubDomains" "expr=%{HTTPS} == 'on'"
+</IfModule>
+
+# Static asset caching: fonts/images long-lived, css/js short so deploys
+# propagate within an hour without query-string versioning.
+<IfModule mod_headers.c>
+    <FilesMatch "\.(woff2|woff|png|jpg|jpeg|webp|svg)$">
+        Header set Cache-Control "public, max-age=2592000, immutable"
+    </FilesMatch>
+    <FilesMatch "\.(css|js)$">
+        Header set Cache-Control "public, max-age=3600, must-revalidate"
+    </FilesMatch>
+</IfModule>
+
+ErrorDocument 404 /404.html
+
 <IfModule mod_rewrite.c>
     RewriteEngine On
+
+    # Only the HTTP verbs this application actually uses.
+    RewriteCond %{REQUEST_METHOD} ^(TRACE|TRACK|PUT|DELETE|PATCH)$
+    RewriteRule .* - [R=405,L]
+
+    # Force HTTPS on the live host (cert is terminated by the host or a
+    # proxy in front of it; honour X-Forwarded-Proto when proxied).
+    RewriteCond %{HTTPS} off
+    RewriteCond %{HTTP:X-Forwarded-Proto} !https
+    RewriteRule .* https://%{HTTP_HOST}%{REQUEST_URI} [R=301,L]
 
     # Server-rendered list pagination (Stage 12): /news/page/N/ /notices/page/N/
     RewriteRule ^(news|notices)/page/[0-9]{1,4}/?$ scripts/serve_list_page.php [L]
