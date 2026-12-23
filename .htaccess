@@ -91,13 +91,12 @@ ErrorDocument 404 /404.html
     # 1) 301 legacy GET *.php admin URLs (POSTs pass through untouched
     #    so a 301 can never convert a form POST into a GET).
     RewriteCond %{REQUEST_METHOD} =GET
-    RewriteCond %{REQUEST_URI} !^/admin/(includes|components)/
-    RewriteCond %{REQUEST_URI} ^/admin/(.+/)?index\.php$
+        RewriteCond %{REQUEST_URI} !^/admin/(includes|components)/
+    RewriteCond %{THE_REQUEST} ^GET\s/+admin/([^?\s]+/)?index\.php[\s?]
     RewriteRule ^ /admin/%1 [R=301,L]
 
-    RewriteCond %{REQUEST_METHOD} =GET
     RewriteCond %{REQUEST_URI} !^/admin/(includes|components)/
-    RewriteCond %{REQUEST_URI} ^/admin/(.+)\.php$
+    RewriteCond %{THE_REQUEST} ^GET\s/+admin/([^?\s]+)\.php[\s?]
     RewriteRule ^ /admin/%1 [R=301,L]
 
     # 2) Internally serve the extensionless admin URL from its .php file.
