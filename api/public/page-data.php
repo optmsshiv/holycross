@@ -1,7 +1,8 @@
 <?php
 /**
  * GET /api/public/page-data.php   (public, no auth, no CSRF)
- * Emits window.HCGS_PAGE = { faculty: […], policies: […], links: […] } —
+ * Emits window.HCGS_PAGE = { faculty, policies, links, departments,
+ *                            facilities, admissions, cbse } —
  * ONLY published, non-deleted rows, ordered by sort_order.
  * Consumers (script tag on every public page, before main.js):
  *   main.js  → replaces the footer "Important Links" list when links exist
@@ -20,7 +21,7 @@ header('Cache-Control: public, max-age=300');
 header('X-Content-Type-Options: nosniff');
 
 $payload = [];
-foreach (['faculty', 'policies', 'links'] as $m) {
+foreach (['faculty', 'policies', 'links', 'departments', 'facilities', 'admissions', 'cbse'] as $m) {
     $payload[$m] = school_public_rows($m);
 }
 

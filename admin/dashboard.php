@@ -59,6 +59,7 @@ $st = db()->prepare('SELECT COUNT(*) FROM sessions WHERE expires_at > ?');
 $st->execute([now_mysql()]);
 $liveSessions = (int) $st->fetchColumn();
 require_once __DIR__ . '/../includes/enquiries.php';
+require_once __DIR__ . '/includes/enquiries_pages.php';   // enq_badge() for the recent-enquiries card
 $enqCounts = enq_new_counts();
 $newEnq = array_sum($enqCounts);
 $canEnq = can('admissions.view') || can('contact.view');
@@ -162,14 +163,56 @@ if (can('audit.view')) {
 }
 echo '</section>';
 
-/* ---------- enquiries: nothing exists yet, say so ---------- */
+/* ---------- recent enquiries (Step 9 inboxes; Step 10b replaced the
+   old "not yet configured" placeholder with the real thing) ---------- */
 echo '<section class="adm-card" id="contact-enquiries" aria-labelledby="contact-enquiries-h">'
-   . '<div class="adm-sect__head"><h2 id="contact-enquiries-h">Recent enquiries</h2></div>'
-   . adm_empty_state(
-        'Module not yet configured',
-        'Admission and contact enquiries will appear here once the enquiry tables are connected in a later stage. Nothing is shown until real data exists.',
-        'mail')
-   . '</section>';
+   . '<div class="adm-sect__head"><h2 id="contact-enquiries-h">Recent enquiries</h2></div>';
+if ($canEnq) {
+    $enqRows = [];
+    $enqSources = [];
+    if (can('admissions.view')) {
+        $enqSources[] = ['admission', 'admission_enquiries',
+            "SELECT id, student_name AS who, applying_for AS what, status, is_read, created_at
+             FROM admission_enquiries WHERE deleted_at IS NULL ORDER BY id DESC LIMIT 3"];
+    }
+    if (can('contact.view')) {
+        $enqSources[] = ['contact', 'contact_enquiries',
+            "SELECT id, name AS who, subject AS what, status, is_read, created_at
+             FROM contact_enquiries WHERE deleted_at IS NULL ORDER BY id DESC LIMIT 3"];
+    }
+    foreach ($enqSources as [$type, $table, $sqlQ]) {
+        try { $st = db()->query($sqlQ); } catch (Throwable $e) { continue; }
+        foreach ($st->fetchAll() as $r) {
+            $enqRows[] = [
+                '<a href="/admin/enquiries/view?type=' . $type . '&id=' . (int) $r['id'] . '">'
+                    . e($r['who'] ?: '(no name)') . ((int) $r['is_read'] === 0 ? ' <span class="adm-badge adm-badge--role">new</span>' : '') . '</a>',
+                e($type === 'admission' ? 'Admission' : 'Contact'),
+                e(mb_substr((string) ($r['what'] ?? ''), 0, 60)),
+                enq_badge((string) $r['status']),
+                '<time datetime="' . e(str_replace(' ', 'T', (string) $r['created_at'])) . '">' . e((string) $r['created_at']) . '</time>',
+            ];
+        }
+    }
+    if ($enqRows) {
+        echo adm_table([
+            'columns' => [
+                ['label' => 'From'], ['label' => 'Type'], ['label' => 'Subject / Applying for'],
+                ['label' => 'Status'], ['label' => 'Received'],
+            ],
+            'rows' => $enqRows,
+            'caption' => 'Latest admission and contact enquiries',
+        ]);
+        echo '<p class="adm-hint"><a href="/admin/enquiries/' . (can('admissions.view') ? 'admission' : 'contact') . '">Open the enquiry inboxes</a></p>';
+    } else {
+        echo adm_empty_state('No enquiries yet',
+            'Submissions from the public admission and contact forms appear here the moment they arrive.',
+            'mail');
+    }
+} else {
+    echo adm_empty_state('Enquiries restricted',
+        'Enquiry details are limited to roles holding the admissions.view or contact.view permission.', 'mail');
+}
+echo '</section>';
 echo '</div>';
 
 echo '</div>'; /* /.adm-stack */

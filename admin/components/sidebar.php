@@ -18,7 +18,6 @@ require_once __DIR__ . '/../../includes/functions.php';
  * lead to the "module not yet configured" page.
  */
 function admin_menu(): array {
-    $pending = fn(string $m) => '/admin/module-pending?m=' . $m;
     return [
         '' => [
             ['/admin/dashboard', 'Dashboard', 'dashboard.view', 'grid', false],
@@ -34,13 +33,13 @@ function admin_menu(): array {
             ['/admin/media/',          'Media Library', 'media.view',       'media',    false],
         ],
         'School' => [
-            [$pending('academics'),      'Academics',      'academics.view',      'book',    true],
+            ['/admin/academics/',        'Academics',      'academics.view',      'book',    false],
             ['/admin/school/faculty/',   'Faculty',        'faculty.view',        'faculty', false],
-            [$pending('infrastructure'), 'Infrastructure', 'infrastructure.view', 'building',true],
-            [$pending('admissions'),     'Admissions',     'admissions.view',     'cap',     true],
+            ['/admin/infrastructure/',   'Infrastructure', 'infrastructure.view', 'building',false],
+            ['/admin/admissions/',       'Admissions',     'admissions.view',     'cap',     false],
         ],
         'Official Information' => [
-            [$pending('cbse'),      'CBSE Disclosure',  'cbse.view',      'shield', true],
+            ['/admin/cbse/',        'CBSE Disclosure',  'cbse.view',      'shield', false],
             ['/admin/school/policies/', 'Policies',        'settings.view',  'doc',    false],
             ['/admin/school/links/',    'Important Links',  'settings.view',  'link',   false],
         ],

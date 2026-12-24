@@ -1,20 +1,15 @@
 <?php
 /**
  * "Module not yet configured" placeholder (Stage 9).
- * Every sidebar entry whose CMS module has not been built yet points
- * here instead of a dead link or fake CRUD. Honest by design (brief
- * §42): the page states what will arrive and which permission gates it.
+ * Kept for honesty + deep links: as of Step 10b every module is built,
+ * so the whitelist below is empty and any ?m=… lands back on the
+ * dashboard instead of pretending a module is still missing.
  */
 declare(strict_types=1);
 require_once __DIR__ . '/includes/layout.php';
 
 /* Whitelist of pending modules: key => [label, permission, what-it-will-do] */
-$MODULES = [
-    'academics'             => ['Academics', 'academics.view', 'Classes, sections, subjects and curriculum pages driven from the database.'],
-    'infrastructure'        => ['Infrastructure', 'infrastructure.view', 'Campus facilities content blocks for the public Infrastructure page.'],
-    'admissions'            => ['Admissions', 'admissions.view', 'Admissions process content for the public Admissions pages (enquiry inbox is live: /admin/enquiries/admission).'],
-    'cbse'                  => ['CBSE Disclosure', 'cbse.view', 'Manage the mandatory CBSE public disclosure fields and documents.'],
-];
+$MODULES = [];   // Step 10b: every module is now built — nothing is pending.
 
 $m = input_str($_GET, 'm', 40);
 if (!isset($MODULES[$m])) redirect('/admin/dashboard');

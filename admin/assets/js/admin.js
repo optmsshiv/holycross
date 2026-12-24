@@ -775,4 +775,32 @@
   window.HCG = {
     api: api, toast: toast, showToast: showToast, confirm: confirmDialog, csrf: CSRF
   };
+
+  /* ---------------- Step 10b: per-type field labels ----------------
+     Forms carrying data-type-field + data-type-labels (JSON) relabel the
+     generic columns as the editor switches type, and hide fields marked
+     "— unused —" for the chosen type (admissions module). */
+  document.querySelectorAll("form[data-type-labels]").forEach(function (form) {
+    var sel = form.querySelector('[name="' + form.getAttribute("data-type-field") + '"]');
+    if (!sel) return;
+    var labels = {};
+    try { labels = JSON.parse(form.getAttribute("data-type-labels")); } catch (err) { return; }
+    function applyTypeLabels() {
+      var map = labels[sel.value] || {};
+      Object.keys(map).forEach(function (key) {
+        var wrap = form.querySelector('[data-field="' + key + '"]');
+        if (!wrap) return;
+        var unused = map[key].indexOf("\u2014") === 0;
+        wrap.hidden = unused;
+        var lab = wrap.querySelector("label, .adm-field__label");
+        if (lab && !unused) {
+          var req = lab.querySelector(".req");
+          lab.textContent = map[key];
+          if (req) lab.appendChild(req);
+        }
+      });
+    }
+    sel.addEventListener("change", applyTypeLabels);
+    applyTypeLabels();
+  });
 })();

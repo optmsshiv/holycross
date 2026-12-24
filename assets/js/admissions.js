@@ -16,6 +16,15 @@
   "use strict";
 
   var D = window.HCGS_ADM || null;
+  /* Step 10b: published CMS collections (window.HCGS_PAGE.admissions from
+     api/public/page-data.php) replace the static placeholder collection —
+     per block, so unpublished blocks keep their placeholders. */
+  var PA = (window.HCGS_PAGE && window.HCGS_PAGE.admissions) || null;
+  if (D && PA) {
+    ["steps", "classes", "documents", "dates", "fees", "faqs"].forEach(function (k) {
+      if (PA[k] && PA[k].length) D[k] = PA[k];
+    });
+  }
 
   function esc(s) {
     return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {

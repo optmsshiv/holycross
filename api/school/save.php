@@ -55,11 +55,18 @@ if (!in_array($status, ['draft', 'published'], true)) $status = 'draft';
 $row['status']     = $status;
 $row['sort_order'] = max(0, min(9999, (int) input_str($in, 'sort_order', 6)));
 
-$title = (string) ($row['title'] ?? $row['name'] ?? ('#' . ($id ?: '?')));
+$title = (string) ($row['title'] ?? $row['name'] ?? $row['label'] ?? ('#' . ($id ?: '?')));
 if ($isEdit) {
     $sets = implode(', ', array_map(fn($c) => "$c = ?", array_keys($row)));
     $st = db()->prepare('UPDATE ' . $mod['table'] . " SET $sets WHERE id = ? AND deleted_at IS NULL");
-    $st->execute([...array_values($row), (int) $id]);
+    try {
+        $st->execute([...array_values($row), (int) $id]);
+    } catch (PDOException $e) {
+        if (($e->errorInfo[1] ?? 0) === 1062) {
+            json_out(false, 'That choice is already used by another record.', [], ['slug' => 'Already in use — each department page can only have one record.'], 422);
+        }
+        throw $e;
+    }
     $newId = (int) $id;
     audit_log('school.updated', $module, $mod['one'] . ' "' . $title . '" updated', 'success', (int) $me['id'], $newId);
     json_out(true, 'Saved.', ['id' => $newId, 'redirect' => $mod['list']]);
@@ -68,7 +75,14 @@ if ($isEdit) {
 $cols = array_keys($row);
 $sql = 'INSERT INTO ' . $mod['table'] . ' (' . implode(', ', $cols) . ')
         VALUES (' . implode(', ', array_fill(0, count($cols), '?')) . ')';
-db()->prepare($sql)->execute(array_values($row));
+try {
+    db()->prepare($sql)->execute(array_values($row));
+} catch (PDOException $e) {
+    if (($e->errorInfo[1] ?? 0) === 1062) {
+        json_out(false, 'That choice is already used by another record.', [], ['slug' => 'Already in use — each department page can only have one record.'], 422);
+    }
+    throw $e;
+}
 $newId = (int) db()->lastInsertId();
 audit_log('school.created', $module, $mod['one'] . ' "' . $title . '" created (' . $status . ')', 'success', (int) $me['id'], $newId);
 json_out(true, 'Created.', ['id' => $newId, 'redirect' => $mod['list']]);

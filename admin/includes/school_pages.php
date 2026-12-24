@@ -2,6 +2,8 @@
 /**
  * Step 10 — school-info module renderers (list + form), shared by
  *   /admin/school/faculty/  /admin/school/policies/  /admin/school/links/
+ * Step 10b — also serves the four content modules:
+ *   /admin/academics/  /admin/infrastructure/  /admin/admissions/  /admin/cbse/
  * Lean sibling of cms_pages.php: no slugs, scheduling or pretty URLs —
  * these rows hydrate existing public pages via /api/public/page-data.php.
  * {perm}.view gates the pages; {perm}.manage gates create/edit/delete.
@@ -22,8 +24,15 @@ function school_list_page(string $module): void {
     $page = max(1, (int) ($_GET['page'] ?? 1));
     $perPage = 20;
 
+    /* typed modules (admissions: type · cbse: section) get a second filter */
+    $typeField = $mod['type_field'] ?? null;
+    $typeOpts  = $typeField ? ($mod['fields'][$typeField][4]['options'] ?? []) : [];
+    $typeVal   = $typeField ? input_str($_GET, 'type', 20) : '';
+    if ($typeField && !in_array($typeVal, $typeOpts, true)) $typeVal = '';
+
     $where = ['deleted_at IS NULL']; $args = [];
     if ($status !== '') { $where[] = 'status = ?'; $args[] = $status; }
+    if ($typeVal !== '') { $where[] = "$typeField = ?"; $args[] = $typeVal; }
     if ($q !== '') {
         $like = '%' . $q . '%';
         $cols = $mod['search'];
@@ -44,15 +53,28 @@ function school_list_page(string $module): void {
 
     echo adm_page_header([
         'title' => $mod['label'],
-        'description' => $module === 'faculty'
-            ? 'Published members replace the placeholder directory on the public Faculty page (profiles included).'
-            : ($module === 'policies'
-                ? 'Published policies appear in the “Policy Documents” section of the public Policies page.'
-                : 'Published links replace the “Important Links” list in the site-wide footer.'),
+        'description' => match ($module) {
+            'faculty'     => 'Published members replace the placeholder directory on the public Faculty page (profiles included).',
+            'policies'    => 'Published policies appear in the “Policy Documents” section of the public Policies page.',
+            'links'       => 'Published links replace the “Important Links” list in the site-wide footer.',
+            'departments' => 'Published departments replace the placeholder grid on /academics/departments. Each entry maps to one of the eight department pages.',
+            'facilities'  => 'Published facilities replace the placeholder cards on the public Infrastructure page.',
+            'admissions'  => 'Published entries replace the matching placeholder blocks on the public Admissions pages (steps, classes, documents, dates, fees, FAQs). Blocks with no published entries keep their placeholders.',
+            'cbse'        => 'Published rows replace the matching table on the public Mandatory Disclosure page. Values are published exactly as supplied — never estimated.',
+            default       => '',
+        },
         'primary_action' => $canManage ? ['label' => 'Add ' . $mod['one'], 'href' => $mod['form']] : null,
     ]);
 
     echo '<form method="get" action="' . e_url($mod['list']) . '" class="adm-toolbar">';
+    if ($typeField) {
+        echo '<div class="adm-field"><label for="type">' . ucfirst($typeField) . '</label><select class="adm-control" id="type" name="type">'
+           . '<option value="">All ' . e($typeField) . 's</option>';
+        foreach ($typeOpts as $o) {
+            echo '<option value="' . e($o) . '"' . ($typeVal === $o ? ' selected' : '') . '>' . e(ucfirst($o)) . '</option>';
+        }
+        echo '</select></div>';
+    }
     echo '<div class="adm-field"><label for="status">Status</label><select class="adm-control" id="status" name="status">'
        . '<option value="">All statuses</option>'
        . '<option value="draft"' . ($status === 'draft' ? ' selected' : '') . '>Draft</option>'
@@ -65,9 +87,15 @@ function school_list_page(string $module): void {
     echo '<div class="adm-card"><p class="adm-hint">' . $total . ' ' . e($total === 1 ? $mod['one'] : $mod['one'] . 's')
        . '. Order on the public site follows “Sort order” (lower first).</p>';
     echo '<div class="adm-table-wrap"><table class="adm-table"><thead><tr>';
-    $head = $module === 'faculty' ? ['Photo', 'Name', 'Designation', 'Department', 'Sort', 'Status', '']
-          : ($module === 'policies' ? ['Title', 'Category', 'Document', 'Sort', 'Status', '']
-          : ['Title', 'URL', 'Sort', 'Status', '']);
+    $head = match ($module) {
+        'faculty'     => ['Photo', 'Name', 'Designation', 'Department', 'Sort', 'Status', ''],
+        'policies'    => ['Title', 'Category', 'Document', 'Sort', 'Status', ''],
+        'departments' => ['Name', 'Page', 'Head / Coordinator', 'Sort', 'Status', ''],
+        'facilities'  => ['Photo', 'Title', 'Category', 'Sort', 'Status', ''],
+        'admissions'  => ['Type', 'Title', 'Details', 'Sort', 'Status', ''],
+        'cbse'        => ['Section', 'Item', 'Information', 'Sort', 'Status', ''],
+        default       => ['Title', 'URL', 'Sort', 'Status', ''],
+    };
     foreach ($head as $h) echo '<th scope="col">' . ($h === '' ? '<span class="sr-only">Actions</span>' : e($h)) . '</th>';
     echo '</tr></thead><tbody>';
     $colspan = count($head);
@@ -98,6 +126,28 @@ function school_list_page(string $module): void {
                 : ($r['body'] !== '' && $r['body'] !== null ? '<span class="adm-muted">text only</span>' : '<span class="adm-muted">—</span>');
             echo '<td><strong>' . e($r['title']) . '</strong></td><td>' . e($r['category']) . '</td><td>' . $doc
                . '</td><td>' . (int) $r['sort_order'] . '</td><td>' . $badge . '</td><td>' . $actions . '</td>';
+        } elseif ($module === 'departments') {
+            echo '<td><strong>' . e($r['name']) . '</strong></td><td class="adm-muted">/academics/departments/' . e($r['slug'])
+               . '</td><td>' . e($r['head'] !== '' ? $r['head'] : '—') . '</td><td>' . (int) $r['sort_order']
+               . '</td><td>' . $badge . '</td><td>' . $actions . '</td>';
+        } elseif ($module === 'facilities') {
+            $img = $r['photo'] !== ''
+                ? '<img src="' . e_url((string) $r['photo']) . '" alt="" width="40" height="27" style="border-radius:8px;object-fit:cover">'
+                : '<span class="adm-muted">—</span>';
+            echo '<td>' . $img . '</td><td><strong>' . e($r['title']) . '</strong></td><td>' . e($r['category'])
+               . '</td><td>' . (int) $r['sort_order'] . '</td><td>' . $badge . '</td><td>' . $actions . '</td>';
+        } elseif ($module === 'admissions') {
+            $excerpt = mb_strimwidth((string) ($r['body'] ?? ''), 0, 90, '…');
+            echo '<td><span class="adm-badge adm-badge--role">' . e((string) $r['type']) . '</span></td><td><strong>' . e($r['title'])
+               . '</strong></td><td class="adm-muted">' . e($excerpt) . '</td><td>' . (int) $r['sort_order']
+               . '</td><td>' . $badge . '</td><td>' . $actions . '</td>';
+        } elseif ($module === 'cbse') {
+            $val = $r['file_path'] !== ''
+                ? '<a href="' . e_url((string) $r['file_path']) . '" target="_blank" rel="noopener">' . e($r['original_filename'] ?: basename((string) $r['file_path'])) . '</a>'
+                : e(mb_strimwidth((string) ($r['value'] ?? ''), 0, 90, '…'));
+            echo '<td><span class="adm-badge adm-badge--role">' . e((string) $r['section']) . '</span></td><td><strong>' . e($r['label'])
+               . '</strong></td><td class="adm-muted">' . $val . '</td><td>' . (int) $r['sort_order']
+               . '</td><td>' . $badge . '</td><td>' . $actions . '</td>';
         } else {
             echo '<td><strong>' . e($r['title']) . '</strong></td><td class="adm-muted">' . e($r['url'])
                . '</td><td>' . (int) $r['sort_order'] . '</td><td>' . $badge . '</td><td>' . $actions . '</td>';
@@ -105,7 +155,8 @@ function school_list_page(string $module): void {
         echo '</tr>';
     }
     echo '</tbody></table></div>';
-    echo adm_pager($page, $pages, $mod['list'] . '?status=' . rawurlencode($status) . '&q=' . rawurlencode($q));
+    echo adm_pager($page, $pages, $mod['list'] . '?status=' . rawurlencode($status) . '&q=' . rawurlencode($q)
+                   . ($typeVal !== '' ? '&type=' . rawurlencode($typeVal) : ''));
     echo '</div>';
     admin_page_end();
 }
@@ -131,7 +182,12 @@ function school_form_page(string $module): void {
 
     echo adm_page_header(['title' => ucfirst($title), 'description' => $mod['label'] . ' — ' . $mod['one']]);
     echo '<div class="adm-card">';
-    echo '<form class="adm-form" data-api="/api/school/save.php" data-upload-module="school" data-redirect="' . e_url($mod['list']) . '">';
+    $typeAttrs = '';
+    if (!empty($mod['type_labels']) && !empty($mod['type_field'])) {
+        $typeAttrs = ' data-type-field="' . e($mod['type_field']) . '"'
+                   . " data-type-labels='" . e(json_encode($mod['type_labels'], JSON_UNESCAPED_UNICODE)) . "'";
+    }
+    echo '<form class="adm-form" data-api="/api/school/save.php" data-upload-module="school" data-redirect="' . e_url($mod['list']) . '"' . $typeAttrs . '>';
     echo '<input type="hidden" name="module" value="' . e($module) . '">';
     if ($isEdit) echo '<input type="hidden" name="id" value="' . (int) $id . '">';
 

@@ -25,9 +25,15 @@ $kind   = input_str($_POST, 'kind', 20);
 if (!v_in($kind, ['images', 'documents'])) json_out(false, 'Invalid upload kind.', [], ['kind' => 'Invalid.'], 422);
 
 if ($module === 'school') {
-    /* Step 10: faculty portraits (images) + policy documents (documents).
-       Gated by the same permissions as the school-info admin pages. */
-    if (!can('faculty.manage') && !can('policies.manage') && !can('links.manage')) {
+    /* Step 10: faculty portraits + policy documents; Step 10b: department /
+       facility photos + CBSE disclosure documents. Gated by the same
+       permissions as the school-info admin pages. */
+    $ok = false;
+    foreach (['faculty.manage', 'policies.manage', 'links.manage',
+              'academics.manage', 'infrastructure.manage', 'admissions.manage', 'cbse.manage'] as $slug) {
+        if (can($slug)) { $ok = true; break; }
+    }
+    if (!$ok) {
         json_out(false, 'You do not have permission to upload for this module.', [], [], 403);
     }
 } else {

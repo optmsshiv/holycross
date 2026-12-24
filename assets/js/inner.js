@@ -18,6 +18,7 @@
   var P = window.HCGS_PAGE || null;   /* Step 10: CMS data (api/public/page-data.php) */
   /* CMS faculty replaces the placeholder directory when published. */
   if (D && P && P.faculty && P.faculty.length) D.faculty = P.faculty;
+  if (D && P && P.departments && P.departments.length) D.departments = P.departments;
   function fp(f) { var s = String((f && f.photo) || ""); return s.charAt(0) === "/" ? s : ROOT + s; }
 
   function esc(s) {
@@ -182,6 +183,12 @@
     if (!el || !D || !D.departments) return;
     var slug = "";
     try { slug = (new URLSearchParams(window.location.search).get("dept") || "").toLowerCase(); } catch (e) {}
+    if (!slug) {
+      /* Step 10b: on /academics/departments/{slug} pages, take the slug
+         from the path so CMS rows hydrate the static detail page too. */
+      var m = window.location.pathname.match(/\/academics\/departments\/([a-z0-9-]+)\/?$/i);
+      if (m) slug = m[1].toLowerCase();
+    }
     if (!slug) return;
     var d = D.departments.find(function (x) { return x.slug === slug; });
     if (!d) return;
@@ -277,8 +284,68 @@
     sec.hidden = false;
   }
 
+  /* Step 10b: FACILITIES — published rows replace the placeholder cards
+     inside #facilities on /about/infrastructure. */
+  function renderFacilities() {
+    var sec = document.getElementById("facilities");
+    if (!sec || !P || !P.facilities || !P.facilities.length) return;
+    var grid = sec.querySelector(".cards-grid");
+    if (!grid) return;
+    grid.innerHTML = P.facilities.map(function (f) {
+      var h = '<article class="card">';
+      if (f.photo) {
+        h += '<figure class="media media-zoom" style="aspect-ratio:3/2;margin:0">' +
+             '<img src="' + esc(f.photo) + '" alt="Photograph of ' + esc(f.title) + '" loading="lazy" width="900" height="675">' +
+             '</figure>';
+      }
+      h += '<div class="card__body">' +
+           (f.category ? '<span class="card__cat">' + esc(f.category) + '</span>' : '') +
+           '<h3 class="card__title">' + esc(f.title) + '</h3>' +
+           (f.summary ? '<p class="card__excerpt">' + esc(f.summary) + '</p>' : '') +
+           '</div></article>';
+      return h;
+    }).join("");
+  }
+
+  /* Step 10b: CBSE DISCLOSURE — published rows replace the matching
+     placeholder table / document list on /admissions/disclosure.
+     Values are inserted as text (never HTML) — official record, no markup. */
+  function fillTable(id, rows) {
+    var tb = document.getElementById(id);
+    if (!tb || !rows || !rows.length) return;
+    tb.innerHTML = rows.map(function (r) {
+      return '<tr><td data-label="Item">' + esc(r.label) + '</td>' +
+             '<td data-label="Information">' + esc(r.value || "\u2014") + '</td></tr>';
+    }).join("");
+  }
+  function renderDisclosure() {
+    if (!P || !P.cbse) return;
+    fillTable("cbseGeneral", P.cbse.general);
+    fillTable("cbseResults", P.cbse.results);
+    fillTable("cbseStaff", P.cbse.staff);
+    var docs = document.getElementById("cbseDocs");
+    if (docs && P.cbse.documents && P.cbse.documents.length) {
+      docs.innerHTML = P.cbse.documents.map(function (d) {
+        var url = d.url || (/^https?:\/\//i.test(d.value || "") ? d.value : "");
+        var chip = d.name ? d.name.replace(/^.*\./, "").toUpperCase() : (url ? "PDF" : "");
+        var h = '<article class="card card--doc">' +
+          '<span class="doc-icon">' + ic("i-file") + '</span>' +
+          '<div><h3 class="card__title">' + esc(d.label) + '</h3>' +
+          (chip ? '<div class="doc-meta"><span class="file-chip">' + esc(chip) + '</span></div>' : '') +
+          (d.value && d.value !== url ? '<p class="card__excerpt" style="margin:8px 0 0">' + esc(d.value) + '</p>' : '') +
+          '</div>';
+        h += url
+          ? '<span class="doc-action"><a class="btn btn--secondary btn--sm" href="' + esc(url) + '" target="_blank" rel="noopener">Download ' + ic("i-download") + '</a></span>'
+          : '<span class="doc-action"><button class="btn btn--secondary btn--sm btn--disabled" aria-disabled="true" type="button" title="The download activates when the school publishes this document">Download ' + ic("i-download") + '</button></span>';
+        return h + '</article>';
+      }).join("");
+    }
+  }
+
   function renderAll() {
     renderPolicies();
+    renderFacilities();
+    renderDisclosure();
     initFacultyFilters();
     renderDeptDirectory();
     renderDeptDetail();
