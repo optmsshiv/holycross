@@ -308,4 +308,26 @@
   [renderNews, renderEvents, renderNotices, renderAchievements].forEach(function (fn) {
     try { fn(); } catch (err) { /* static fallbacks remain */ }
   });
+  /* ----------------------------------------------------------
+     Step 10. IMPORTANT LINKS — CMS-published links replace the
+     static footer list on every page (window.HCGS_PAGE comes from
+     api/public/page-data.php; absent/empty = static list stays).
+     ---------------------------------------------------------- */
+  function escS(s) {
+    return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+    });
+  }
+  function renderFooterLinks() {
+    var P = window.HCGS_PAGE;
+    if (!P || !P.links || !P.links.length) return;
+    var lists = document.querySelectorAll('nav[aria-label="Important links"] .footer-links');
+    Array.prototype.forEach.call(lists, function (ul) {
+      ul.innerHTML = P.links.map(function (l) {
+        var ext = /^https?:/i.test(l.url || "");
+        return '<li><a href="' + escS(l.url) + '"' + (ext ? ' target="_blank" rel="noopener"' : '') + '>' + escS(l.title) + '</a></li>';
+      }).join("");
+    });
+  }
+  try { renderFooterLinks(); } catch (err) { /* static footer remains */ }
 })();

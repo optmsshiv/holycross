@@ -15,6 +15,10 @@
   "use strict";
 
   var D = window.HCGS_INNER || null;
+  var P = window.HCGS_PAGE || null;   /* Step 10: CMS data (api/public/page-data.php) */
+  /* CMS faculty replaces the placeholder directory when published. */
+  if (D && P && P.faculty && P.faculty.length) D.faculty = P.faculty;
+  function fp(f) { var s = String((f && f.photo) || ""); return s.charAt(0) === "/" ? s : ROOT + s; }
 
   function esc(s) {
     return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
@@ -66,7 +70,7 @@
       grid.innerHTML = list.map(function (f) {
         return '<article class="card card--faculty">' +
           '<a class="card__media media-zoom" href="' + ROOT + 'academics/faculty/profile?id=' + encodeURIComponent(f.id) + '" aria-label="Profile: ' + esc(f.name) + '">' +
-            '<img src="' + esc(ROOT + f.photo) + '" alt="' + esc(f.alt) + '" loading="lazy" width="900" height="1200">' +
+            '<img src="' + esc(fp(f)) + '" alt="' + esc(f.alt) + '" loading="lazy" width="900" height="1200">' +
           "</a>" +
           '<div class="card__body">' +
             '<h3 class="card__title"><a href="' + ROOT + 'academics/faculty/profile?id=' + encodeURIComponent(f.id) + '" style="color:inherit">' + esc(f.name) + "</a></h3>" +
@@ -243,7 +247,7 @@
       if (node) node.textContent = map[eid];
     });
     var img = document.getElementById("profilePhoto");
-    if (img) { img.src = ROOT + f.photo; img.alt = f.alt; }
+    if (img) { img.src = fp(f); img.alt = f.alt; }
     var crumb = document.getElementById("crumbCurrent");
     if (crumb) crumb.textContent = f.name;
     document.title = f.name + " — " + f.designation + " | Holy Cross Girls School";
@@ -252,7 +256,29 @@
   /* ----------------------------------------------------------
      BOOT
      ---------------------------------------------------------- */
+  /* Step 10: POLICY DOCUMENTS — published policies render into the
+     #policy-docs section on /policies (hidden until there is content). */
+  function renderPolicies() {
+    var sec = document.getElementById("policy-docs");
+    var box = document.getElementById("policyDocs");
+    if (!sec || !box || !P || !P.policies || !P.policies.length) return;
+    box.innerHTML = P.policies.map(function (d) {
+      var h = '<div class="prose" style="background:var(--clr-white);border:1px solid var(--clr-border);padding:var(--sp-6);margin-bottom:var(--sp-5)">';
+      h += '<h2 style="margin-top:0">' + esc(d.title) + '</h2>';
+      h += '<p><strong>' + esc(d.category) + '</strong></p>';
+      if (d.summary) h += '<p>' + esc(d.summary) + '</p>';
+      if (d.url) {
+        h += '<p><a class="btn btn--text" href="' + esc(d.url) + '" target="_blank" rel="noopener">Download ' + esc(d.name || "document") + '</a></p>';
+      } else if (d.body) {
+        h += '<p>' + esc(d.body).replace(/\n/g, "<br>") + '</p>';
+      }
+      return h + '</div>';
+    }).join("");
+    sec.hidden = false;
+  }
+
   function renderAll() {
+    renderPolicies();
     initFacultyFilters();
     renderDeptDirectory();
     renderDeptDetail();

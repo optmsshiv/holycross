@@ -35,14 +35,14 @@ function admin_menu(): array {
         ],
         'School' => [
             [$pending('academics'),      'Academics',      'academics.view',      'book',    true],
-            [$pending('faculty'),        'Faculty',        'faculty.view',        'faculty', true],
+            ['/admin/school/faculty/',   'Faculty',        'faculty.view',        'faculty', false],
             [$pending('infrastructure'), 'Infrastructure', 'infrastructure.view', 'building',true],
             [$pending('admissions'),     'Admissions',     'admissions.view',     'cap',     true],
         ],
         'Official Information' => [
             [$pending('cbse'),      'CBSE Disclosure',  'cbse.view',      'shield', true],
-            [$pending('policies'),  'Policies',         'settings.view',  'doc',    true],
-            [$pending('links'),     'Important Links',  'settings.view',  'link',   true],
+            ['/admin/school/policies/', 'Policies',        'settings.view',  'doc',    false],
+            ['/admin/school/links/',    'Important Links',  'settings.view',  'link',   false],
         ],
         'Communication' => [
             ['/admin/enquiries/admission',    'Admission Enquiries', 'admissions.view', 'mail',  false],

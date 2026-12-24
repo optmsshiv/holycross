@@ -11,12 +11,9 @@ require_once __DIR__ . '/includes/layout.php';
 /* Whitelist of pending modules: key => [label, permission, what-it-will-do] */
 $MODULES = [
     'academics'             => ['Academics', 'academics.view', 'Classes, sections, subjects and curriculum pages driven from the database.'],
-    'faculty'               => ['Faculty', 'faculty.view', 'Staff directory with profiles, subjects and photos.'],
     'infrastructure'        => ['Infrastructure', 'infrastructure.view', 'Campus facilities content blocks for the public Infrastructure page.'],
     'admissions'            => ['Admissions', 'admissions.view', 'Admissions process content for the public Admissions pages (enquiry inbox is live: /admin/enquiries/admission).'],
     'cbse'                  => ['CBSE Disclosure', 'cbse.view', 'Manage the mandatory CBSE public disclosure fields and documents.'],
-    'policies'              => ['Policies', 'settings.view', 'School policy documents (anti-ragging, POCSO, safety…) with publish control.'],
-    'links'                 => ['Important Links', 'settings.view', 'Curated external links shown on the public site.'],
 ];
 
 $m = input_str($_GET, 'm', 40);

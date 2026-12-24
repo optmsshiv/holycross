@@ -22,15 +22,24 @@ $me = require_login();
 
 $module = input_str($_POST, 'module', 20);
 $kind   = input_str($_POST, 'kind', 20);
-try { $mod = cms_module($module); } catch (Throwable) { json_out(false, 'Unknown module.', [], ['module' => 'Unknown module.'], 422); }
 if (!v_in($kind, ['images', 'documents'])) json_out(false, 'Invalid upload kind.', [], ['kind' => 'Invalid.'], 422);
 
-// image slots only on news/events; attachments only on notices/circulars
-$allowedKind = $mod['image_field'] ? 'images' : 'documents';
-if ($kind !== $allowedKind) json_out(false, 'This module does not accept that upload kind.', [], ['kind' => 'Not accepted here.'], 422);
+if ($module === 'school') {
+    /* Step 10: faculty portraits (images) + policy documents (documents).
+       Gated by the same permissions as the school-info admin pages. */
+    if (!can('faculty.manage') && !can('policies.manage') && !can('links.manage')) {
+        json_out(false, 'You do not have permission to upload for this module.', [], [], 403);
+    }
+} else {
+    try { $mod = cms_module($module); } catch (Throwable) { json_out(false, 'Unknown module.', [], ['module' => 'Unknown module.'], 422); }
 
-if (!has_permission((int) $me['id'], $mod['perm'] . '.create') && !has_permission((int) $me['id'], $mod['perm'] . '.edit')) {
-    json_out(false, 'You do not have permission to upload for this module.', [], [], 403);
+    // image slots only on news/events; attachments only on notices/circulars
+    $allowedKind = $mod['image_field'] ? 'images' : 'documents';
+    if ($kind !== $allowedKind) json_out(false, 'This module does not accept that upload kind.', [], ['kind' => 'Not accepted here.'], 422);
+
+    if (!has_permission((int) $me['id'], $mod['perm'] . '.create') && !has_permission((int) $me['id'], $mod['perm'] . '.edit')) {
+        json_out(false, 'You do not have permission to upload for this module.', [], [], 403);
+    }
 }
 
 if (empty($_FILES['file']) || !is_array($_FILES['file'])) {
