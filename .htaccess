@@ -67,6 +67,14 @@ ErrorDocument 404 /404.html
     RewriteCond %{THE_REQUEST} \s/+([^?\s]+?)\.html[\s?]
     RewriteRule ^ /%1 [R=301,L]
 
+    # 1b) Name-collision pages: academics/departments and academics/faculty
+    #     exist on disk as BOTH a directory and a same-named .html file.
+    #     Serve the extensionless URL from the .html file here, before
+    #     mod_dir (DirectorySlash) can answer the no-slash URL with a 301
+    #     back to the slash form, which the slash-strip rule below would
+    #     then redirect again (ERR_TOO_MANY_REDIRECTS). Keep this above rule 2.
+    RewriteRule ^academics/(departments|faculty)$ academics/$1.html [L]
+
     # 2) Trailing-slash canonicalisation when a same-named .html file
     #    backs the URL (/academics/departments/ -> /academics/departments,
     #    because departments.html exists and departments/ has no index).
@@ -91,12 +99,13 @@ ErrorDocument 404 /404.html
     # 1) 301 legacy GET *.php admin URLs (POSTs pass through untouched
     #    so a 301 can never convert a form POST into a GET).
     RewriteCond %{REQUEST_METHOD} =GET
-        RewriteCond %{REQUEST_URI} !^/admin/(includes|components)/
-    RewriteCond %{THE_REQUEST} ^GET\s/+admin/([^?\s]+/)?index\.php[\s?]
+    RewriteCond %{REQUEST_URI} !^/admin/(includes|components)/
+    RewriteCond %{REQUEST_URI} ^/admin/(.+/)?index\.php$
     RewriteRule ^ /admin/%1 [R=301,L]
 
+    RewriteCond %{REQUEST_METHOD} =GET
     RewriteCond %{REQUEST_URI} !^/admin/(includes|components)/
-    RewriteCond %{THE_REQUEST} ^GET\s/+admin/([^?\s]+)\.php[\s?]
+    RewriteCond %{REQUEST_URI} ^/admin/(.+)\.php$
     RewriteRule ^ /admin/%1 [R=301,L]
 
     # 2) Internally serve the extensionless admin URL from its .php file.

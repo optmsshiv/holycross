@@ -12,7 +12,7 @@ $tokenOk = (bool) preg_match('/^[a-f0-9]{64}$/', $token);
 
 echo admin_head('Choose a new password');
 echo '<body class="adm adm--auth"><main id="main" class="adm-auth"><div class="adm-auth__card">';
-echo '<div class="adm-auth__brand"><span class="adm-side__crest" aria-hidden="true"></span>'
+echo '<div class="adm-auth__brand"><img class="adm-side__crest" src="/assets/img/school-logo.png" alt="" width="38" height="42">'
    . '<span>Holy Cross Girls School<small>Administration</small></span></div>';
 if (!$tokenOk) {
     echo '<h1>Link not valid</h1>'

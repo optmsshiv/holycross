@@ -66,7 +66,7 @@ $html = str_replace(['="../', "='../"], ['="../../', "='../../"], $html);
 $html = preg_replace('/data-depth="1"/', 'data-depth="2"', $html, 1);
 
 /* ---- build real SEO values from the record ---- */
-$siteName = 'Holy Cross Girls School New Delhi';
+$siteName = 'Holy Cross Girls School Madhepura, Bihar';
 $fallbackDesc = match ($module) {
     'news'         => $row['excerpt'] !== '' ? $row['excerpt'] : sanitize_text(strip_tags((string) $row['content']), 155),
     'events'       => $row['short_description'] !== '' ? $row['short_description'] : 'An event at Holy Cross Girls School.',

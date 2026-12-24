@@ -10,7 +10,7 @@ if (is_logged_in()) redirect('/admin/dashboard');
 
 echo admin_head('Sign in');
 echo '<body class="adm adm--auth"><main id="main" class="adm-auth"><div class="adm-auth__card">';
-echo '<div class="adm-auth__brand"><span class="adm-side__crest" aria-hidden="true"></span>'
+echo '<div class="adm-auth__brand"><img class="adm-side__crest" src="/assets/img/school-logo.png" alt="" width="38" height="42">'
    . '<span>Holy Cross Girls School<small>Administration</small></span></div>';
 echo '<h1>Sign in</h1><p class="adm-auth__sub">Administration access is limited to authorised school staff.</p>';
 echo '<form data-api="/api/auth/login.php" novalidate>';

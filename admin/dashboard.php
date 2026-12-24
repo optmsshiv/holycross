@@ -183,14 +183,16 @@ if ($canEnq) {
     foreach ($enqSources as [$type, $table, $sqlQ]) {
         try { $st = db()->query($sqlQ); } catch (Throwable $e) { continue; }
         foreach ($st->fetchAll() as $r) {
-            $enqRows[] = [
+            /* adm_table() renders rows through a 'cells' key; a bare list
+               produced empty <tr> rows, so the card looked blank. */
+            $enqRows[] = ['cells' => [
                 '<a href="/admin/enquiries/view?type=' . $type . '&id=' . (int) $r['id'] . '">'
                     . e($r['who'] ?: '(no name)') . ((int) $r['is_read'] === 0 ? ' <span class="adm-badge adm-badge--role">new</span>' : '') . '</a>',
                 e($type === 'admission' ? 'Admission' : 'Contact'),
                 e(mb_substr((string) ($r['what'] ?? ''), 0, 60)),
                 enq_badge((string) $r['status']),
                 '<time datetime="' . e(str_replace(' ', 'T', (string) $r['created_at'])) . '">' . e((string) $r['created_at']) . '</time>',
-            ];
+            ]];
         }
     }
     if ($enqRows) {

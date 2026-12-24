@@ -370,6 +370,17 @@
       if (n > 0) { nCount.textContent = n > 99 ? "99+" : String(n); nCount.hidden = false; }
       else nCount.hidden = true;
     }
+    /* Badge: fetch only the unread count on page load and poll it, so new
+       enquiries show on the bell without opening the panel. The full list
+       still loads lazily on first open. */
+    function refreshCount() {
+      api("/api/notifications/index.php", { method: "GET" }).then(function (res) {
+        if (res && res.success && res.data) setCount(res.data.unread);
+      }).catch(function () { /* transient: keep the last known badge */ });
+    }
+    refreshCount();
+    setInterval(function () { if (!document.hidden) refreshCount(); }, 60000);
+    document.addEventListener("visibilitychange", function () { if (!document.hidden) refreshCount(); });
     function relTime(s) {
       var d = new Date(s.replace(" ", "T"));
       if (isNaN(d)) return s;

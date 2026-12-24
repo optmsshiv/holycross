@@ -309,6 +309,8 @@ a.card:hover .ph__zoom, .card--gallery:hover .ph__zoom, .ph--zoom:hover .ph__zoo
 .footer-contact { margin-top: 24px; display: grid; gap: 11px; }
 .footer-contact li { display: flex; gap: 12px; font-size: 13.5px; color: var(--ivory-64); line-height: 1.55; }
 .footer-contact svg { width: 15px; height: 15px; flex: none; margin-top: 3px; color: var(--clr-gold); }
+.footer-contact a { color: var(--ivory-64); text-decoration: none; overflow-wrap: anywhere; }
+.footer-contact a:hover, .footer-contact a:focus-visible { color: var(--clr-gold); text-decoration: underline; }
 .footer-social { display: flex; gap: 10px; margin-top: 26px; }
 .footer-social a {
   width: 38px; height: 38px;

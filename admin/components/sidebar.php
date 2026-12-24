@@ -60,7 +60,7 @@ function admin_sidebar(string $active = ''): void {
     $here = parse_url($_SERVER['REQUEST_URI'] ?? '', PHP_URL_PATH) ?: '';
     $query = $_GET['m'] ?? '';
     echo '<aside class="adm-side" id="admSide" aria-label="Administration menu">';
-    echo '<div class="adm-side__brand"><span class="adm-side__crest" aria-hidden="true"></span>'
+    echo '<div class="adm-side__brand"><img class="adm-side__crest" src="/assets/img/school-logo.png" alt="" width="38" height="42">'
        . '<span class="adm-side__name">Holy Cross<small>Girls School · CMS</small></span></div>';
     echo '<button class="adm-side__collapse" type="button" data-side-collapse aria-pressed="false" title="Collapse menu">'
        . '<svg aria-hidden="true"><use href="#i-chevron"/></svg><span class="sr-only">Collapse sidebar</span></button>';

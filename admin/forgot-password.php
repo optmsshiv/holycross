@@ -9,7 +9,7 @@ if (is_logged_in()) redirect('/admin/dashboard');
 
 echo admin_head('Forgot password');
 echo '<body class="adm adm--auth"><main id="main" class="adm-auth"><div class="adm-auth__card">';
-echo '<div class="adm-auth__brand"><span class="adm-side__crest" aria-hidden="true"></span>'
+echo '<div class="adm-auth__brand"><img class="adm-side__crest" src="/assets/img/school-logo.png" alt="" width="38" height="42">'
    . '<span>Holy Cross Girls School<small>Administration</small></span></div>';
 echo '<h1>Reset your password</h1>'
    . '<p class="adm-auth__sub">Enter the email address of your account. If it matches an active account, '
