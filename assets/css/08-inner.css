@@ -527,3 +527,11 @@
    ------------------------------------------------------------ */
 .admissions-band--page { padding-block: clamp(64px, 9vw, 104px); }
 .admissions-band--page .admissions__note { margin-top: 22px; }
+
+/* Our Leadership (about page) */
+.leader-grid { display: grid; gap: 28px; grid-template-columns: repeat(3, minmax(0, 1fr)); margin-top: 36px; }
+.leader__photo { border-radius: var(--r-card); overflow: hidden; }
+.leader__name { margin: 16px 0 4px; font-size: 1.15rem; }
+.leader__role { margin: 0; color: var(--ink-72); font-size: 14px; letter-spacing: .08em; text-transform: uppercase; }
+@media (max-width: 900px) { .leader-grid { grid-template-columns: 1fr 1fr; } }
+@media (max-width: 560px) { .leader-grid { grid-template-columns: 1fr; } }
