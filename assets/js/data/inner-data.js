@@ -36,7 +36,7 @@ window.HCGS_INNER = {
     "experience": "[Experience \u2014 e.g. X years]",
     "interests": "[Academic interests]",
     "bio": "[Short professional bio \u2014 supplied by the school.]",
-    "photo": "assets/images/portrait.svg",
+    "photo": "/assets/images/portrait.svg",
     "alt": "Placeholder portrait photograph of a faculty member"
   },
   {
@@ -48,7 +48,7 @@ window.HCGS_INNER = {
     "experience": "[Experience \u2014 e.g. X years]",
     "interests": "[Academic interests]",
     "bio": "[Short professional bio \u2014 supplied by the school.]",
-    "photo": "assets/images/portrait.svg",
+    "photo": "/assets/images/portrait.svg",
     "alt": "Placeholder portrait photograph of a faculty member"
   },
   {
@@ -60,7 +60,7 @@ window.HCGS_INNER = {
     "experience": "[Experience \u2014 e.g. X years]",
     "interests": "[Academic interests]",
     "bio": "[Short professional bio \u2014 supplied by the school.]",
-    "photo": "assets/images/portrait.svg",
+    "photo": "/assets/images/portrait.svg",
     "alt": "Placeholder portrait photograph of a faculty member"
   },
   {
@@ -72,7 +72,7 @@ window.HCGS_INNER = {
     "experience": "[Experience \u2014 e.g. X years]",
     "interests": "[Academic interests]",
     "bio": "[Short professional bio \u2014 supplied by the school.]",
-    "photo": "assets/images/portrait.svg",
+    "photo": "/assets/images/portrait.svg",
     "alt": "Placeholder portrait photograph of a faculty member"
   },
   {
@@ -84,7 +84,7 @@ window.HCGS_INNER = {
     "experience": "[Experience \u2014 e.g. X years]",
     "interests": "[Academic interests]",
     "bio": "[Short professional bio \u2014 supplied by the school.]",
-    "photo": "assets/images/portrait.svg",
+    "photo": "/assets/images/portrait.svg",
     "alt": "Placeholder portrait photograph of a faculty member"
   },
   {
@@ -96,7 +96,7 @@ window.HCGS_INNER = {
     "experience": "[Experience \u2014 e.g. X years]",
     "interests": "[Academic interests]",
     "bio": "[Short professional bio \u2014 supplied by the school.]",
-    "photo": "assets/images/portrait.svg",
+    "photo": "/assets/images/portrait.svg",
     "alt": "Placeholder portrait photograph of a faculty member"
   },
   {
@@ -108,7 +108,7 @@ window.HCGS_INNER = {
     "experience": "[Experience \u2014 e.g. X years]",
     "interests": "[Academic interests]",
     "bio": "[Short professional bio \u2014 supplied by the school.]",
-    "photo": "assets/images/portrait.svg",
+    "photo": "/assets/images/portrait.svg",
     "alt": "Placeholder portrait photograph of a faculty member"
   },
   {
@@ -120,7 +120,7 @@ window.HCGS_INNER = {
     "experience": "[Experience \u2014 e.g. X years]",
     "interests": "[Academic interests]",
     "bio": "[Short professional bio \u2014 supplied by the school.]",
-    "photo": "assets/images/portrait.svg",
+    "photo": "/assets/images/portrait.svg",
     "alt": "Placeholder portrait photograph of a faculty member"
   },
   {
@@ -132,7 +132,7 @@ window.HCGS_INNER = {
     "experience": "[Experience \u2014 e.g. X years]",
     "interests": "[Academic interests]",
     "bio": "[Short professional bio \u2014 supplied by the school.]",
-    "photo": "assets/images/portrait.svg",
+    "photo": "/assets/images/portrait.svg",
     "alt": "Placeholder portrait photograph of a faculty member"
   },
   {
@@ -144,7 +144,7 @@ window.HCGS_INNER = {
     "experience": "[Experience \u2014 e.g. X years]",
     "interests": "[Academic interests]",
     "bio": "[Short professional bio \u2014 supplied by the school.]",
-    "photo": "assets/images/portrait.svg",
+    "photo": "/assets/images/portrait.svg",
     "alt": "Placeholder portrait photograph of a faculty member"
   },
   {
@@ -156,7 +156,7 @@ window.HCGS_INNER = {
     "experience": "[Experience \u2014 e.g. X years]",
     "interests": "[Academic interests]",
     "bio": "[Short professional bio \u2014 supplied by the school.]",
-    "photo": "assets/images/portrait.svg",
+    "photo": "/assets/images/portrait.svg",
     "alt": "Placeholder portrait photograph of a faculty member"
   },
   {
@@ -168,7 +168,7 @@ window.HCGS_INNER = {
     "experience": "[Experience \u2014 e.g. X years]",
     "interests": "[Academic interests]",
     "bio": "[Short professional bio \u2014 supplied by the school.]",
-    "photo": "assets/images/portrait.svg",
+    "photo": "/assets/images/portrait.svg",
     "alt": "Placeholder portrait photograph of a faculty member"
   }
 ],
