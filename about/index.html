@@ -319,36 +319,85 @@
   </div>
 </section>
 
-<!-- OUR LEADERSHIP -->
+<!-- OUR LEADERSHIP — editorial split view -->
 <section class="hp-section" id="leadership">
   <div class="container">
     <div class="eyebrow eyebrow--rule" data-reveal>Our Leadership</div>
-    <h2 data-reveal style="--reveal-i:1">The people who guide the school</h2>
-    <div class="leader-grid">
-      <article class="leader" data-reveal>
-        <figure class="media leader__photo" style="aspect-ratio:4/5;margin:0">
-          <img src="/assets/images/chairman.jpg" alt="Portrait of the Chairman, Holy Cross Girls School" loading="lazy" width="711" height="1200" style="object-fit:cover;object-position:50% 25%">
-        </figure>
-        <h3 class="leader__name">[Chairman's name — supplied by the school.]</h3>
-        <p class="leader__role">Chairman</p>
-      </article>
-      <article class="leader" data-reveal>
-        <figure class="media leader__photo" style="aspect-ratio:4/5;margin:0">
-          <img src="/assets/images/director.jpg" alt="Portrait of the Director, Holy Cross Girls School" loading="lazy" width="900" height="600" style="object-fit:cover;object-position:50% 30%">
-        </figure>
-        <h3 class="leader__name">[Director's name — supplied by the school.]</h3>
-        <p class="leader__role">Director</p>
-      </article>
-      <article class="leader" data-reveal>
-        <figure class="media leader__photo" style="aspect-ratio:4/5;margin:0">
-          <img src="/assets/images/principal-photo.jpg" alt="Portrait of the Principal, Holy Cross Girls School" loading="lazy" width="481" height="613" style="object-fit:cover;object-position:50% 20%">
-        </figure>
-        <h3 class="leader__name">[Principal's name — supplied by the school.]</h3>
-        <p class="leader__role">Principal</p>
-      </article>
+    <h2 data-reveal style="--reveal-i:1">Messages from the people who guide the school</h2>
+  <article class="ed-split" data-reveal>
+    <figure class="ed-split__photo media" style="aspect-ratio:4/5;margin:0">
+      <img src="/assets/images/chairman.jpg" alt="Portrait of the Chairman, Holy Cross Girls School" loading="lazy" width="711" height="1200" style="object-fit:cover;object-position:50% 25%">
+    </figure>
+    <div class="ed-split__body">
+      <p class="eyebrow eyebrow--rule">From the Chairman's Desk</p>
+      <h3 class="ed-split__name">[Chairman's name — supplied by the school.]</h3>
+      <p class="ed-split__role">Chairman, Holy Cross Girls School</p>
+      <blockquote class="ed-split__quote">[Chairman's quote — supplied by the school.]</blockquote>
+      <p class="ed-split__text">[Opening paragraph of the chairman's message — supplied by the school.]</p>
+      <button type="button" class="btn btn--primary" data-open="dlg-chairman" aria-haspopup="dialog">Read Full Message</button>
     </div>
+  </article>
+  <article class="ed-split ed-split--flip" data-reveal>
+    <figure class="ed-split__photo media" style="aspect-ratio:4/5;margin:0">
+      <img src="/assets/images/director.jpg" alt="Portrait of the Director, Holy Cross Girls School" loading="lazy" width="900" height="600" style="object-fit:cover;object-position:50% 30%">
+    </figure>
+    <div class="ed-split__body">
+      <p class="eyebrow eyebrow--rule">Director's Message</p>
+      <h3 class="ed-split__name">[Director's name — supplied by the school.]</h3>
+      <p class="ed-split__role">Director, Holy Cross Girls School</p>
+      <blockquote class="ed-split__quote">[Director's quote — supplied by the school.]</blockquote>
+      <p class="ed-split__text">[Opening paragraph of the director's message — supplied by the school.]</p>
+      <button type="button" class="btn btn--primary" data-open="dlg-director" aria-haspopup="dialog">Read Full Message</button>
+    </div>
+  </article>
+  <article class="ed-split" data-reveal>
+    <figure class="ed-split__photo media" style="aspect-ratio:4/5;margin:0">
+      <img src="/assets/images/principal-photo.jpg" alt="Portrait of the Principal, Holy Cross Girls School" loading="lazy" width="481" height="613" style="object-fit:cover;object-position:50% 20%">
+    </figure>
+    <div class="ed-split__body">
+      <p class="eyebrow eyebrow--rule">Principal's Message</p>
+      <h3 class="ed-split__name">[Principal's name — supplied by the school.]</h3>
+      <p class="ed-split__role">Principal, Holy Cross Girls School</p>
+      <blockquote class="ed-split__quote">[Principal's quote — supplied by the school.]</blockquote>
+      <p class="ed-split__text">[Opening paragraph of the principal's message — supplied by the school.]</p>
+      <a class="btn btn--primary" href="/about/principal">Read Full Message</a>
+    </div>
+  </article>
   </div>
 </section>
+
+  <dialog id="dlg-chairman" class="ed-dialog" aria-labelledby="dlg-chairman-title">
+    <div class="ed-dialog__head">
+      <p class="eyebrow eyebrow--rule">From the Chairman's Desk</p>
+      <h3 id="dlg-chairman-title">[Chairman's name — supplied by the school.]</h3>
+      <p class="ed-dialog__role">Chairman, Holy Cross Girls School</p>
+      <button type="button" class="ed-dialog__x" data-close aria-label="Close message">&times;</button>
+    </div>
+    <div class="ed-dialog__body">
+      <blockquote class="ed-split__quote">[Chairman's quote — supplied by the school.]</blockquote>
+      <p>[Full message, paragraph 1 — supplied by the school.]</p>
+      <p>[Full message, paragraph 2 — supplied by the school.]</p>
+      <p>[Full message, paragraph 3 — supplied by the school.]</p>
+    </div>
+    <div class="ed-dialog__foot"><button type="button" class="btn btn--primary" data-close>Close</button></div>
+  </dialog>
+  <dialog id="dlg-director" class="ed-dialog" aria-labelledby="dlg-director-title">
+    <div class="ed-dialog__head">
+      <p class="eyebrow eyebrow--rule">Director's Message</p>
+      <h3 id="dlg-director-title">[Director's name — supplied by the school.]</h3>
+      <p class="ed-dialog__role">Director, Holy Cross Girls School</p>
+      <button type="button" class="ed-dialog__x" data-close aria-label="Close message">&times;</button>
+    </div>
+    <div class="ed-dialog__body">
+      <blockquote class="ed-split__quote">[Director's quote — supplied by the school.]</blockquote>
+      <p>[Full message, paragraph 1 — supplied by the school.]</p>
+      <p>[Full message, paragraph 2 — supplied by the school.]</p>
+      <p>[Full message, paragraph 3 — supplied by the school.]</p>
+    </div>
+    <div class="ed-dialog__foot"><button type="button" class="btn btn--primary" data-close>Close</button></div>
+  </dialog>
+
+<script src="/assets/js/leadership.js" defer></script>
 
 <!-- SCHOOL PHILOSOPHY -->
 <section class="hp-section hp-section--mist" id="philosophy">
