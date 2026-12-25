@@ -32,11 +32,13 @@ if (preg_match('#^(.*)\.html$#', $path, $m) && $path !== '/404.html') {
 }
 
 /* 1b) name-collision pages (academics/departments, academics/faculty exist as
-      both a directory and a .html file): serve the .html for the no-slash URL
-      before any directory handling — mirrors .htaccess rule 1b */
-if (preg_match('#^/academics/(departments|faculty)$#', $path) && is_file(__DIR__ . $path . '.html')) {
+      both a directory and a .html file). Serve the .html for either form,
+      mirroring .htaccess rule 1b. Apache's mod_dir sends the no-slash form to
+      the slash form; this dev router has no mod_dir, so neither form redirects. */
+if (preg_match('#^/academics/(departments|faculty)/?$#', $path, $mm)
+    && is_file(__DIR__ . '/academics/' . $mm[1] . '.html')) {
     header('Content-Type: text/html; charset=utf-8');
-    readfile(__DIR__ . $path . '.html');
+    readfile(__DIR__ . '/academics/' . $mm[1] . '.html');
     return;
 }
 

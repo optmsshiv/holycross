@@ -69,11 +69,11 @@ ErrorDocument 404 /404.html
 
     # 1b) Name-collision pages: academics/departments and academics/faculty
     #     exist on disk as BOTH a directory and a same-named .html file.
-    #     Serve the extensionless URL from the .html file here, before
-    #     mod_dir (DirectorySlash) can answer the no-slash URL with a 301
-    #     back to the slash form, which the slash-strip rule below would
-    #     then redirect again (ERR_TOO_MANY_REDIRECTS). Keep this above rule 2.
-    RewriteRule ^academics/(departments|faculty)$ academics/$1.html [L]
+    #     Apache's mod_dir (DirectorySlash) redirects the no-slash URL to the
+    #     slash form before any rewrite rule can run, so this rule serves the
+    #     TRAILING-SLASH form from the .html file. The strip rule (2) below
+    #     must never see these two URLs, or the two redirects loop.
+    RewriteRule ^academics/(departments|faculty)/$ academics/$1.html [L]
 
     # 2) Trailing-slash canonicalisation when a same-named .html file
     #    backs the URL (/academics/departments/ -> /academics/departments,
@@ -98,14 +98,16 @@ ErrorDocument 404 /404.html
     # their .php names (XHR only, never user-visible).
     # 1) 301 legacy GET *.php admin URLs (POSTs pass through untouched
     #    so a 301 can never convert a form POST into a GET).
+    # THE_REQUEST (the original request line) is used here, not REQUEST_URI:
+    # after an internal rewrite REQUEST_URI changes, so rule 2 below would
+    # be re-matched and loop (/admin/login -> login.php -> /admin/login).
     RewriteCond %{REQUEST_METHOD} =GET
-    RewriteCond %{REQUEST_URI} !^/admin/(includes|components)/
-    RewriteCond %{REQUEST_URI} ^/admin/(.+/)?index\.php$
+    RewriteCond %{THE_REQUEST} \s/admin/(.+/)?index\.php[\s?]
     RewriteRule ^ /admin/%1 [R=301,L]
 
     RewriteCond %{REQUEST_METHOD} =GET
-    RewriteCond %{REQUEST_URI} !^/admin/(includes|components)/
-    RewriteCond %{REQUEST_URI} ^/admin/(.+)\.php$
+    RewriteCond %{THE_REQUEST} \s/admin/(.+)\.php[\s?]
+    RewriteCond %{THE_REQUEST} !\s/admin/(includes|components)/
     RewriteRule ^ /admin/%1 [R=301,L]
 
     # 2) Internally serve the extensionless admin URL from its .php file.
