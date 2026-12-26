@@ -22,6 +22,7 @@ try {
             'description' => (string) $r['description'],
             'category' => (string) $r['category'],
             'date' => $date ? date('d M Y', strtotime($date)) : '',
+            'iso' => $date ? substr($date, 0, 10) : '',
             'size' => videos_fmt_size((int) $r['size_bytes']),
             'url' => (string) $r['file_path'],
             'thumb' => videos_thumb_url((string) $r['file_path']),

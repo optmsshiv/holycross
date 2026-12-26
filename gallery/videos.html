@@ -271,22 +271,79 @@
   </div>
 </div>
 
-<main id="main"
-
 <main id="main">
-<!-- VIDEO LIBRARY (approved videos from the CMS) -->
-<section class="hp-section un-section" id="videos">
+<section class="vl-hero">
   <div class="container">
-    <header class="sec-head sec-head--split" data-reveal>
-      <div>
-        <div class="eyebrow eyebrow--rule">Videos</div>
-        <h2>Video Library</h2>
-      </div>
-    </header>
-    <div class="vid-status" id="vidStatus" role="status">Loading videos…</div>
-    <div class="vid-grid" id="vidGrid"></div>
+    <nav class="breadcrumb breadcrumb--dark" aria-label="Breadcrumb">
+      <a href="/">Home</a> <span class="breadcrumb__sep" aria-hidden="true">/</span> <a href="/gallery/">Gallery</a> <span class="breadcrumb__sep" aria-hidden="true">/</span> <span class="breadcrumb__current" aria-current="page">Video Library</span>
+    </nav>
+    <div class="eyebrow eyebrow--rule eyebrow--on-dark vl-hero__eyebrow">Campus Cinema &amp; Archives</div>
+    <h1 class="vl-hero__title">Moments in <em>Motion</em></h1>
+    <p class="vl-hero__lede">Step inside the classrooms, laboratories, cultural stages and playgrounds of Holy Cross Girls School, Madhepura, captured in short films the school has approved.</p>
+    <ul class="vl-hero__stats">
+      <li><strong id="vlStatFilms">&hellip;</strong> approved films</li>
+      <li><strong id="vlStatCats">&hellip;</strong> categories</li>
+      <li><strong>MP4 &amp; WebM</strong> archive</li>
+    </ul>
   </div>
 </section>
+
+<section class="vl-section vl-featured-wrap" id="vlFeaturedWrap" hidden>
+  <div class="container">
+    <article class="vl-feature" id="vlFeatured" aria-labelledby="vlFeatTitle"></article>
+  </div>
+</section>
+
+<section class="vl-section" id="videos">
+  <div class="container">
+    <header class="vl-head">
+      <div>
+        <div class="eyebrow eyebrow--rule">Video Archive</div>
+        <h2>Explore Campus Films</h2>
+      </div>
+      <p class="vl-count" id="vlCount" aria-live="polite"></p>
+    </header>
+
+    <div class="vl-toolbar" id="vlToolbar" hidden>
+      <div class="vl-chips" id="vlChips" role="group" aria-label="Filter by category"></div>
+      <div class="vl-tools">
+        <label class="vl-search">
+          <span class="vl-sr">Search videos</span>
+          <svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+          <input type="search" id="vlSearch" placeholder="Search by title, event or category…" maxlength="80">
+        </label>
+        <label class="vl-sort">
+          <span class="vl-sr">Sort videos</span>
+          <select id="vlSort">
+            <option value="new">Newest first</option>
+            <option value="old">Oldest first</option>
+            <option value="az">Title A to Z</option>
+          </select>
+        </label>
+        <div class="vl-views" role="group" aria-label="Layout">
+          <button type="button" id="vlViewGrid" aria-pressed="true" aria-label="Grid view"><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="4" y="4" width="6" height="6" rx="1"/><rect x="14" y="4" width="6" height="6" rx="1"/><rect x="4" y="14" width="6" height="6" rx="1"/><rect x="14" y="14" width="6" height="6" rx="1"/></svg></button>
+          <button type="button" id="vlViewList" aria-pressed="false" aria-label="List view"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
+        </div>
+      </div>
+    </div>
+
+    <p class="vl-status" id="vlStatus" role="status">Loading videos…</p>
+    <div class="vl-grid" id="vlGrid"></div>
+  </div>
+</section>
+
+<section class="vl-cta">
+  <div class="container">
+    <div class="eyebrow eyebrow--rule eyebrow--on-dark">Experience Holy Cross</div>
+    <h2>Plan a Visit or Enquire About Admission</h2>
+    <p>Visit our campus at Shastri Nagar, Madhepura, or send us an enquiry online.</p>
+    <div class="vl-cta__actions">
+      <a class="btn btn--primary" href="/admissions/enquiry">Admission Enquiry</a>
+      <a class="btn btn--secondary" href="/contact/">Contact the School</a>
+    </div>
+  </div>
+</section>
+</main>
 
 <dialog id="vidDialog" class="vid-dialog" aria-labelledby="vidDialogTitle">
   <div class="vid-dialog__panel">
@@ -306,21 +363,6 @@
     </div>
   </div>
 </dialog>
-
-<section class="admissions-band admissions-band--page">
-  <svg class="crest" aria-hidden="true"><use href="#crest"/></svg>
-  <div class="container">
-    <div class="admissions__inner">
-      <span class="eyebrow" data-reveal>Holy Cross Girls School</span>
-      <h2 data-reveal style="--reveal-i:1">Every Frame Has a Story</h2>
-      <p data-reveal style="--reveal-i:2">Placeholder — the gallery grows with the school year, one verified album at a time.</p>
-      <div class="admissions__actions" data-reveal style="--reveal-i:3">
-        <a class="btn btn--primary" href="/news/">Browse News</a>
-      </div>
-    </div>
-  </div>
-</section>
-</main>
 
 <footer class="site-footer">
   <div class="container">

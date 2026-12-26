@@ -1,11 +1,15 @@
-/* Video library (public): loads approved videos and plays them in a native dialog. */
+/* Video library (public): hero stats, featured film, category filters, search, sort,
+   grid/list views and a centred player dialog. Data: /api/public/videos-data.php (approved only). */
 (function () {
   'use strict';
-  var grid = document.getElementById('vidGrid');
-  var status = document.getElementById('vidStatus');
-  var dlg = document.getElementById('vidDialog');
-  var player = document.getElementById('vidPlayer');
+  var $ = function (id) { return document.getElementById(id); };
+  var grid = $('vlGrid'), status = $('vlStatus'), toolbar = $('vlToolbar'), chipsBox = $('vlChips');
+  var featWrap = $('vlFeaturedWrap'), feat = $('vlFeatured'), count = $('vlCount');
+  var search = $('vlSearch'), sort = $('vlSort'), viewGrid = $('vlViewGrid'), viewList = $('vlViewList');
+  var dlg = $('vidDialog'), player = $('vidPlayer');
   if (!grid || !dlg || !player) return;
+
+  var all = [], state = { cat: 'all', q: '', sort: 'new', view: 'grid' };
 
   function el(tag, cls, text) {
     var n = document.createElement(tag);
@@ -13,72 +17,183 @@
     if (text != null) n.textContent = text;
     return n;
   }
+  function crest(cls) {
+    var s = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    s.setAttribute('class', cls); s.setAttribute('aria-hidden', 'true'); s.setAttribute('viewBox', '0 0 512 511');
+    var u = document.createElementNS('http://www.w3.org/2000/svg', 'use');
+    u.setAttribute('href', '#crest'); s.appendChild(u);
+    return s;
+  }
+  function media(v, cls) {
+    var m = el('span', cls);
+    if (v.thumb) {
+      var img = document.createElement('img');
+      img.src = v.thumb; img.alt = ''; img.loading = 'lazy';
+      m.appendChild(img);
+    } else {
+      var f = el('span', 'vl-fallback');
+      f.appendChild(crest('vl-fallback__crest'));
+      m.appendChild(f);
+    }
+    return m;
+  }
 
-  function open(v, opener) {
-    document.getElementById('vidDialogTitle').textContent = v.title;
-    document.getElementById('vidDialogMeta').textContent = [v.date, v.category].filter(Boolean).join(' · ');
-    document.getElementById('vidDialogDesc').textContent = v.description || '';
+  /* ---------- player dialog ---------- */
+  function openPlayer(v, opener) {
+    $('vidDialogTitle').textContent = v.title;
+    $('vidDialogMeta').textContent = [v.date, v.category].filter(Boolean).join(' · ');
+    $('vidDialogDesc').textContent = v.description || '';
     player.poster = v.thumb || '';
     player.src = v.url;
-    dlg.showModal();
     dlg._opener = opener;
+    if (typeof dlg.showModal === 'function') dlg.showModal(); else dlg.setAttribute('open', '');
+    var p = player.play(); if (p && p.catch) p.catch(function () {});
   }
-
-  function close() {
-    if (dlg.open) dlg.close();
-  }
-
+  function closePlayer() { if (dlg.open) dlg.close(); }
   dlg.addEventListener('close', function () {
-    player.pause();
-    player.removeAttribute('src');
-    player.load();
+    player.pause(); player.removeAttribute('src'); player.load();
     if (dlg._opener && dlg._opener.focus) dlg._opener.focus();
   });
-  dlg.addEventListener('click', function (e) {
-    if (e.target === dlg) close();
-  });
-  dlg.querySelectorAll('[data-vid-close]').forEach(function (b) {
-    b.addEventListener('click', close);
-  });
+  dlg.addEventListener('click', function (e) { if (e.target === dlg) closePlayer(); });
+  dlg.querySelectorAll('[data-vid-close]').forEach(function (b) { b.addEventListener('click', closePlayer); });
 
-  function render(list) {
+  /* ---------- featured ---------- */
+  function renderFeatured(v) {
+    if (!v) { featWrap.hidden = true; return; }
+    featWrap.hidden = false;
+    feat.textContent = '';
+    var m = el('div', 'vl-feature__media');
+    m.appendChild(media(v, 'vl-feature__frame'));
+    m.appendChild(el('span', 'vl-feature__badge', 'Featured film'));
+    var play = el('button', 'vl-feature__play');
+    play.type = 'button'; play.setAttribute('aria-label', 'Play ' + v.title);
+    play.addEventListener('click', function () { openPlayer(v, play); });
+    m.appendChild(play);
+    var b = el('div', 'vl-feature__body');
+    b.appendChild(el('p', 'vl-feature__kicker', 'Campus film · ' + v.category));
+    var h = el('h3', 'vl-feature__title', v.title); h.id = 'vlFeatTitle';
+    b.appendChild(h);
+    if (v.description) b.appendChild(el('p', 'vl-feature__desc', v.description));
+    b.appendChild(el('p', 'vl-feature__meta', [v.date, v.size].filter(Boolean).join(' · ')));
+    var acts = el('div', 'vl-feature__actions');
+    var watch = el('button', 'vl-btn vl-btn--solid', 'Watch film');
+    watch.type = 'button';
+    watch.addEventListener('click', function () { openPlayer(v, watch); });
+    var copy = el('button', 'vl-btn vl-btn--line', 'Copy link');
+    copy.type = 'button';
+    copy.addEventListener('click', function () {
+      var url = location.origin + v.url;
+      var done = function (ok) { copy.textContent = ok ? 'Link copied' : 'Copy failed'; setTimeout(function () { copy.textContent = 'Copy link'; }, 2000); };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(url).then(function () { done(true); }, function () { done(false); });
+      } else done(false);
+    });
+    acts.appendChild(watch); acts.appendChild(copy);
+    b.appendChild(acts);
+    feat.appendChild(m); feat.appendChild(b);
+  }
+
+  /* ---------- filters ---------- */
+  function categories() {
+    var map = {};
+    all.forEach(function (v) { map[v.category] = (map[v.category] || 0) + 1; });
+    return Object.keys(map).sort().map(function (k) { return { name: k, n: map[k] }; });
+  }
+  function renderChips() {
+    chipsBox.textContent = '';
+    var mk = function (key, label, n) {
+      var b = el('button', 'vl-chip', label);
+      b.type = 'button';
+      b.setAttribute('aria-pressed', String(state.cat === key));
+      b.appendChild(el('span', null, String(n)));
+      b.addEventListener('click', function () { state.cat = key; renderChips(); render(); });
+      chipsBox.appendChild(b);
+    };
+    mk('all', 'All videos', all.length);
+    categories().forEach(function (c) { mk(c.name, c.name, c.n); });
+  }
+
+  function visible() {
+    var q = state.q.trim().toLowerCase();
+    var list = all.filter(function (v) {
+      if (state.cat !== 'all' && v.category !== state.cat) return false;
+      if (!q) return true;
+      return [v.title, v.description, v.category, v.date].join(' ').toLowerCase().indexOf(q) !== -1;
+    });
+    var byNew = function (a, b) { return (a.iso < b.iso ? 1 : a.iso > b.iso ? -1 : b.id - a.id); };
+    if (state.sort === 'new') list.sort(byNew);
+    else if (state.sort === 'old') list.sort(function (a, b) { return -byNew(a, b); });
+    else list.sort(function (a, b) { return a.title.localeCompare(b.title); });
+    return list;
+  }
+
+  /* ---------- grid ---------- */
+  function card(v) {
+    var c = el('button', 'vl-card');
+    c.type = 'button';
+    c.setAttribute('aria-haspopup', 'dialog');
+    c.setAttribute('aria-label', 'Play ' + v.title);
+    var m = media(v, 'vl-card__media');
+    m.appendChild(el('span', 'vl-card__play'));
+    var b = el('span', 'vl-card__body');
+    b.appendChild(el('span', 'vl-card__kicker', v.category));
+    b.appendChild(el('span', 'vl-card__title', v.title));
+    if (v.description) b.appendChild(el('span', 'vl-card__desc', v.description));
+    b.appendChild(el('span', 'vl-card__meta', [v.date, v.size].filter(Boolean).join(' · ')));
+    c.appendChild(m); c.appendChild(b);
+    c.addEventListener('click', function () { openPlayer(v, c); });
+    return c;
+  }
+  function render() {
+    var list = visible();
     grid.textContent = '';
+    grid.classList.toggle('is-list', state.view === 'list');
+    count.textContent = list.length === all.length
+      ? 'Showing ' + all.length + ' video' + (all.length === 1 ? '' : 's')
+      : 'Showing ' + list.length + ' of ' + all.length;
     if (!list.length) {
-      status.textContent = 'No videos have been published yet. Approved videos appear here.';
+      status.textContent = 'No videos match your search. Try another category or word.';
       return;
     }
     status.textContent = '';
-    list.forEach(function (v) {
-      var card = el('button', 'vid-card');
-      card.type = 'button';
-      card.setAttribute('aria-haspopup', 'dialog');
-      var media = el('span', 'vid-card__media');
-      if (v.thumb) {
-        var img = document.createElement('img');
-        img.src = v.thumb; img.alt = ''; img.loading = 'lazy'; img.width = 640; img.height = 360;
-        media.appendChild(img);
-      } else {
-        var preview = document.createElement('video');
-        preview.muted = true; preview.preload = 'metadata'; preview.playsInline = true;
-        preview.src = v.url + '#t=0.5';
-        preview.setAttribute('aria-hidden', 'true');
-        media.appendChild(preview);
-      }
-      if (v.category) media.appendChild(el('span', 'vid-card__chip', v.category));
-      media.appendChild(el('span', 'vid-card__play'));
-      var body = el('span', 'vid-card__body');
-      body.appendChild(el('span', 'vid-card__title', v.title));
-      if (v.description) body.appendChild(el('span', 'vid-card__desc', v.description));
-      body.appendChild(el('span', 'vid-card__meta', [v.date, v.size].filter(Boolean).join(' · ')));
-      card.appendChild(media);
-      card.appendChild(body);
-      card.addEventListener('click', function () { open(v, card); });
-      grid.appendChild(card);
-    });
+    list.forEach(function (v) { grid.appendChild(card(v)); });
   }
 
+  /* ---------- controls ---------- */
+  var t = null;
+  search.addEventListener('input', function () {
+    clearTimeout(t);
+    t = setTimeout(function () { state.q = search.value; render(); }, 150);
+  });
+  sort.addEventListener('change', function () { state.sort = sort.value; render(); });
+  function setView(v) {
+    state.view = v;
+    viewGrid.setAttribute('aria-pressed', String(v === 'grid'));
+    viewList.setAttribute('aria-pressed', String(v === 'list'));
+    render();
+  }
+  viewGrid.addEventListener('click', function () { setView('grid'); });
+  viewList.addEventListener('click', function () { setView('list'); });
+
+  /* ---------- load ---------- */
   fetch('/api/public/videos-data.php', { headers: { Accept: 'application/json' } })
-    .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
-    .then(function (d) { render(d.videos || []); })
-    .catch(function () { status.textContent = 'The video library could not be loaded. Please try again later.'; });
+    .then(function (r) { if (!r.ok) throw new Error(String(r.status)); return r.json(); })
+    .then(function (d) {
+      all = (d.videos || []).map(function (v) { return v; });
+      $('vlStatFilms').textContent = String(all.length);
+      $('vlStatCats').textContent = String(categories().length);
+      if (!all.length) {
+        status.textContent = 'No videos have been published yet. Approved videos appear here.';
+        return;
+      }
+      var newest = all.slice().sort(function (a, b) { return a.iso < b.iso ? 1 : a.iso > b.iso ? -1 : b.id - a.id; })[0];
+      renderFeatured(newest);
+      toolbar.hidden = false;
+      renderChips();
+      render();
+    })
+    .catch(function () {
+      status.textContent = 'The video library could not be loaded. Please try again later.';
+      $('vlStatFilms').textContent = '0'; $('vlStatCats').textContent = '0';
+    });
 })();
