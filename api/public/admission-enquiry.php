@@ -58,6 +58,12 @@ if ($dob !== '' && (!preg_match('/^\d{4}-\d{2}-\d{2}$/', $dob) || !checkdate((in
 } elseif ($dob !== '') {
     $row['student_dob'] = $dob;
 }
+/* Names must be plain text: tags are rejected here so they are never stored. */
+foreach (['studentName' => 'student_name', 'parentName' => 'parent_name', 'currentSchool' => 'current_school'] as $key => $col) {
+    if ($row[$col] !== '' && preg_match('/[<>]/', $row[$col])) {
+        $errors[$key] = 'Please remove the < and > symbols from this field.';
+    }
+}
 if (!$row['consent']) $errors['consent'] = 'Consent is required so we can contact you about this enquiry.';
 if ($errors) json_out(false, 'Please correct the highlighted fields and try again.', [], $errors, 422);
 

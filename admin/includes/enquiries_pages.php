@@ -7,6 +7,7 @@
  */
 declare(strict_types=1);
 require_once __DIR__ . '/../../includes/enquiries.php';
+require_once __DIR__ . '/../../includes/cms.php';
 
 function enq_badge(string $status): string {
     $labels = enq_status_labels();
@@ -64,8 +65,8 @@ function enquiries_list_page(string $type): void {
     echo '</select></div>';
     echo '<div class="adm-field"><label for="q">Search</label>'
        . '<input class="adm-control" type="search" id="q" name="q" value="' . e($q) . '" placeholder="Name, e-mail, phone…"></div>';
-    echo '<div class="adm-field"><label for="unread">Unread only</label>'
-       . '<input class="adm-control" type="checkbox" id="unread" name="unread" value="1"' . ($unread ? ' checked' : '') . '></div>';
+    echo '<div class="adm-field adm-field--check"><label for="unread">'
+       . '<input type="checkbox" id="unread" name="unread" value="1"' . ($unread ? ' checked' : '') . '> Unread only</label></div>';
     echo '<button class="adm-btn" type="submit">Filter</button></form>';
 
     echo '<div class="adm-card">';
@@ -82,17 +83,18 @@ function enquiries_list_page(string $type): void {
     }
     foreach ($rows as $r) {
         $viewUrl = '/admin/enquiries/view?type=' . $type . '&id=' . (int) $r['id'];
+        /* strip_tags: older rows may contain markup; names are always shown as plain text */
         $from = $type === 'admission'
-            ? [$r['parent_name'] . ' <span class="adm-muted">(for ' . e($r['student_name']) . ')</span>', $r['parent_email'], $r['parent_phone']]
-            : [$r['name'], $r['email'], $r['phone'] ?: ''];
+            ? [e(strip_tags((string) $r['parent_name'])) . ' <span class="adm-muted">(for ' . e(strip_tags((string) $r['student_name'])) . ')</span>', $r['parent_email'], $r['parent_phone']]
+            : [e($r['name']), $r['email'], $r['phone'] ?: ''];
         $detail = $type === 'admission'
             ? e($r['applying_for']) . ($r['student_dob'] ? ' <span class="adm-muted">· DOB ' . e((string) $r['student_dob']) . '</span>' : '')
             : e($r['subject']);
         $unreadDot = ((int) $r['is_read'] === 0)
             ? ' <span class="adm-dot adm-dot--new" title="Unread" aria-label="Unread"></span>' : '';
         echo '<tr' . ((int) $r['is_read'] === 0 ? ' class="is-unread"' : '') . '>'
-           . '<td>' . e($r['created_at']) . $unreadDot . '</td>'
-           . '<td><strong>' . e($from[0]) . '</strong><br><span class="adm-muted">' . e((string) $from[1])
+           . '<td>' . e(cms_fmt_date((string) $r['created_at'], 'd M Y · H:i')) . $unreadDot . '</td>'
+           . '<td><strong>' . $from[0] . '</strong><br><span class="adm-muted">' . e((string) $from[1])
            . ($from[2] !== '' && $from[2] !== null ? ' · ' . e((string) $from[2]) : '') . '</span></td>'
            . '<td>' . $detail . '</td>'
            . '<td>' . enq_badge((string) $r['status']) . '</td>'
@@ -148,7 +150,7 @@ function enquiries_view_page(): void {
     foreach ($fields as $label => $value) {
         echo '<dt>' . e($label) . '</dt><dd>' . e((string) $value) . '</dd>';
     }
-    echo '<dt>Received</dt><dd>' . e($r['created_at']) . '</dd>';
+    echo '<dt>Received</dt><dd>' . e(cms_fmt_date((string) $r['created_at'], 'd M Y · H:i')) . '</dd>';
     echo '<dt>Status</dt><dd>' . enq_badge((string) $r['status']) . '</dd>';
     if ($canManage && !empty($r['ip_address'])) {
         echo '<dt>Submitted from IP</dt><dd>' . e((string) $r['ip_address']) . '</dd>';
