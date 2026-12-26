@@ -29,6 +29,7 @@ function admin_menu(): array {
             ['/admin/circulars/', 'Circulars', 'circulars.view', 'doc',      false],
             ['/admin/gallery/',      'Gallery',      'gallery.view',      'image',    false],
             ['/admin/downloads/',    'Downloads',    'downloads.view',    'download', false],
+            ['/admin/videos/',       'Videos',       'gallery.view',      'image',    false],
             ['/admin/achievements/', 'Achievements', 'achievements.view', 'trophy',   false],
             ['/admin/media/',          'Media Library', 'media.view',       'media',    false],
         ],

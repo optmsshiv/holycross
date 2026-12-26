@@ -1,0 +1,17 @@
+# Uploaded school videos (MP4 / WebM only). Nothing here may run as code.
+Options -Indexes -ExecCGI
+RemoveHandler .php .phtml .phar .pl .py .cgi .sh
+<IfModule mod_php.c>
+    php_flag engine off
+</IfModule>
+<FilesMatch "\.(php[0-9]?|phtml|phar|pl|py|cgi|sh|bat|exe|htaccess|sql|env)$">
+    Require all denied
+</FilesMatch>
+<IfModule mod_mime.c>
+    AddType video/mp4 .mp4
+    AddType video/webm .webm
+</IfModule>
+<IfModule mod_headers.c>
+    Header set X-Content-Type-Options "nosniff"
+    Header set Cache-Control "public, max-age=86400"
+</IfModule>
