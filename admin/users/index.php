@@ -2,6 +2,7 @@
 /** User listing with search, status filter and pagination. users.view. */
 declare(strict_types=1);
 require_once __DIR__ . '/../../includes/validation.php';
+require_once __DIR__ . '/../../includes/user_guard.php';
 require_once __DIR__ . '/../includes/layout.php';
 
 admin_page_start('Users', ['Users']);
@@ -20,9 +21,10 @@ if ($q !== '') {
     array_push($args, $like, $like, $like);
 }
 if ($status !== '') { $where[] = 'u.status = ?'; $args[] = $status; }
+if (!is_super_admin_user()) { $where[] = "r.name <> 'Super Admin'"; }
 $whereSql = $where ? 'WHERE ' . implode(' AND ', $where) : '';
 
-$st = db()->prepare("SELECT COUNT(*) FROM users u $whereSql");
+$st = db()->prepare("SELECT COUNT(*) FROM users u JOIN roles r ON r.id = u.role_id $whereSql");
 $st->execute($args);
 $total = (int) $st->fetchColumn();
 $pages = max(1, (int) ceil($total / $perPage));
@@ -63,10 +65,17 @@ foreach ($rows as $r) {
        . '<td><div class="adm-actions">';
     echo '<a class="adm-btn adm-btn--ghost adm-btn--sm" href="/admin/users/view?id=' . (int) $r['id'] . '">View</a>';
     if (can('users.edit')) echo '<a class="adm-btn adm-btn--ghost adm-btn--sm" href="/admin/users/edit?id=' . (int) $r['id'] . '">Edit</a>';
-    if (can('users.edit') && $r['status'] === 'active') {
+    $locked = $r['role_name'] === 'Administrator' && !is_super_admin_user();
+    if (can('users.edit') && $locked && $r['status'] === 'active') {
+        echo '<button class="adm-btn adm-btn--danger adm-btn--sm" type="button" disabled title="Only a Super Admin can deactivate an Administrator account">Deactivate</button>';
+    }
+    if (can('users.edit') && $r['status'] === 'active' && !$locked) {
         echo '<button class="adm-btn adm-btn--danger adm-btn--sm" type="button" data-confirm="Deactivate this account? The user will be signed out everywhere and unable to sign in." data-confirm-title="Deactivate account" data-confirm-danger data-api="/api/users/status.php" data-payload="id=' . (int) $r['id'] . ';status=inactive" data-reload>Deactivate</button>';
     }
-    if (can('users.edit') && $r['status'] !== 'active') {
+    if (can('users.edit') && $r['status'] !== 'active' && $locked) {
+        echo '<button class="adm-btn adm-btn--ghost adm-btn--sm" type="button" disabled title="Only a Super Admin can reactivate an Administrator account">Activate</button>';
+    }
+    if (can('users.edit') && $r['status'] !== 'active' && !$locked) {
         echo '<button class="adm-btn adm-btn--ghost adm-btn--sm" type="button" data-confirm="Reactivate this account?" data-confirm-title="Reactivate account" data-api="/api/users/status.php" data-payload="id=' . (int) $r['id'] . ';status=active" data-reload>Activate</button>';
     }
     echo '</div></td></tr>';

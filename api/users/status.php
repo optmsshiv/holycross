@@ -8,6 +8,7 @@ require_once __DIR__ . '/../../includes/auth.php';
 require_once __DIR__ . '/../../includes/csrf.php';
 require_once __DIR__ . '/../../includes/validation.php';
 require_once __DIR__ . '/../../includes/security_headers.php';
+require_once __DIR__ . '/../../includes/user_guard.php';
 
 send_security_headers();
 session_bootstrap();
@@ -27,6 +28,9 @@ $st = db()->prepare('SELECT u.email, u.role_id, r.name FROM users u JOIN roles r
 $st->execute([$uid]);
 $row = $st->fetch();
 if (!$row) json_out(false, 'User not found.', [], [], 404);
+if (in_array($row['name'], ['Super Admin', 'Administrator'], true) && !is_super_admin_user()) {
+    json_out(false, 'Only a Super Admin can change the status of this account.', [], [], 403);
+}
 
 if ($row['name'] === 'Super Admin' && $status !== 'active') {
     $st = db()->prepare("SELECT COUNT(*) FROM users u JOIN roles r ON r.id = u.role_id

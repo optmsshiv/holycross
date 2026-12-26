@@ -10,6 +10,7 @@ require_once __DIR__ . '/../../includes/auth.php';
 require_once __DIR__ . '/../../includes/csrf.php';
 require_once __DIR__ . '/../../includes/validation.php';
 require_once __DIR__ . '/../../includes/security_headers.php';
+require_once __DIR__ . '/../../includes/user_guard.php';
 
 send_security_headers();
 session_bootstrap();
@@ -48,9 +49,13 @@ if (!$errors) {
     $st = db()->prepare('SELECT id FROM users WHERE (email = ? OR username = ?) AND (? = 0 OR id <> ?) LIMIT 1');
     $st->execute([$email, $username, $isCreate ? 0 : 1, $isCreate ? 0 : (int) $id]);
     if ($st->fetch()) $errors['email'] = 'That email or username is already registered.';
-    $st = db()->prepare('SELECT id FROM roles WHERE id = ? LIMIT 1');
+    $st = db()->prepare('SELECT id, name FROM roles WHERE id = ? LIMIT 1');
     $st->execute([(int) $roleId]);
-    if (!$st->fetch()) $errors['role_id'] = 'Unknown role.';
+    $roleRow = $st->fetch();
+    if (!$roleRow) $errors['role_id'] = 'Unknown role.';
+    elseif ($roleRow['name'] === 'Super Admin' && !is_super_admin_user()) {
+        $errors['role_id'] = 'Only a Super Admin can assign the Super Admin role.';
+    }
 }
 /* guards: last active super admin must survive; role changes audited */
 if (!$errors && !$isCreate) {
@@ -58,6 +63,13 @@ if (!$errors && !$isCreate) {
     $st->execute([(int) $id]);
     $old = $st->fetch();
     if (!$old) json_out(false, 'User not found.', [], [], 404);
+    if (!is_super_admin_user()) {
+        if ($old['name'] === 'Super Admin') {
+            $errors['name'] = 'Only a Super Admin can change this account.';
+        } elseif ($old['name'] === 'Administrator' && $old['status'] !== $status) {
+            $errors['status'] = 'Only a Super Admin can deactivate or reactivate an Administrator account.';
+        }
+    }
     if ($old['name'] === 'Super Admin' && ($status !== 'active' || (int) $old['role_id'] !== (int) $roleId)) {
         $st = db()->prepare("SELECT COUNT(*) FROM users u JOIN roles r ON r.id = u.role_id
                              WHERE r.name = 'Super Admin' AND u.status = 'active' AND u.id <> ?");

@@ -14,6 +14,7 @@ $st = db()->prepare('SELECT * FROM users WHERE id = ?');
 $st->execute([(int) $id]);
 $user = $st->fetch();
 if (!$user) redirect('/admin/users/');
+if (!is_super_admin_user() && user_account_role_name((int) $user['id']) === 'Super Admin') redirect('/admin/users/');
 
 echo '<p class="adm-hint">Editing <strong>' . e($user['email']) . '</strong>. Setting a new password signs the user out of other sessions and forces a change at next sign-in.</p>';
 echo user_form($user);

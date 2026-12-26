@@ -47,6 +47,7 @@ $modules = [
 ];
 
 $like = '%' . addcslashes($q, '\\%_') . '%';
+require_once __DIR__ . '/../../includes/user_guard.php';
 $uid  = (int) $user['id'];
 $groups = [];
 $total  = 0;
@@ -57,10 +58,12 @@ foreach ($modules as $key => $m) {
 
     $where = implode(' OR ', array_map(fn($c) => "$c LIKE ? ESCAPE '\\\\'", $m['cols']));
     $soft  = $m['table'] === 'users' ? '' : 'deleted_at IS NULL AND ';
+    $guard = ($m['table'] === 'users' && !is_super_admin_user())
+        ? " AND role_id <> (SELECT id FROM roles WHERE name = 'Super Admin' LIMIT 1)" : '';
     $sql   = "SELECT id, " . ($m['table'] === 'users' ? 'name AS title' : 'title')
            . ", status, updated_at, {$m['sub']} AS sub
               FROM {$m['table']}
-              WHERE $soft($where)
+              WHERE $soft($where)$guard
               ORDER BY updated_at DESC
               LIMIT 6";
     $st = db()->prepare($sql);
