@@ -18,6 +18,7 @@
     document.getElementById('vidDialogTitle').textContent = v.title;
     document.getElementById('vidDialogMeta').textContent = [v.date, v.category].filter(Boolean).join(' · ');
     document.getElementById('vidDialogDesc').textContent = v.description || '';
+    player.poster = v.thumb || '';
     player.src = v.url;
     dlg.showModal();
     dlg._opener = opener;
@@ -52,16 +53,23 @@
       card.type = 'button';
       card.setAttribute('aria-haspopup', 'dialog');
       var media = el('span', 'vid-card__media');
-      var preview = document.createElement('video');
-      preview.muted = true;
-      preview.preload = 'metadata';
-      preview.src = v.url + '#t=0.5';
-      preview.setAttribute('aria-hidden', 'true');
-      media.appendChild(preview);
+      if (v.thumb) {
+        var img = document.createElement('img');
+        img.src = v.thumb; img.alt = ''; img.loading = 'lazy'; img.width = 640; img.height = 360;
+        media.appendChild(img);
+      } else {
+        var preview = document.createElement('video');
+        preview.muted = true; preview.preload = 'metadata'; preview.playsInline = true;
+        preview.src = v.url + '#t=0.5';
+        preview.setAttribute('aria-hidden', 'true');
+        media.appendChild(preview);
+      }
+      if (v.category) media.appendChild(el('span', 'vid-card__chip', v.category));
       media.appendChild(el('span', 'vid-card__play'));
       var body = el('span', 'vid-card__body');
       body.appendChild(el('span', 'vid-card__title', v.title));
-      body.appendChild(el('span', 'vid-card__meta', [v.date, v.category, v.size].filter(Boolean).join(' · ')));
+      if (v.description) body.appendChild(el('span', 'vid-card__desc', v.description));
+      body.appendChild(el('span', 'vid-card__meta', [v.date, v.size].filter(Boolean).join(' · ')));
       card.appendChild(media);
       card.appendChild(body);
       card.addEventListener('click', function () { open(v, card); });

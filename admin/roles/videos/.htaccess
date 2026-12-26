@@ -1,0 +1,7 @@
+# Video uploads need a larger PHP upload limit (applies to this folder only).
+# Hosts that run PHP through FastCGI/CGI ignore php_value; the host must then raise upload_max_filesize and post_max_size.
+<IfModule mod_php.c>
+    php_value upload_max_filesize 110M
+    php_value post_max_size 115M
+    php_value max_execution_time 300
+</IfModule>

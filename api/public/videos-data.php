@@ -24,6 +24,7 @@ try {
             'date' => $date ? date('d M Y', strtotime($date)) : '',
             'size' => videos_fmt_size((int) $r['size_bytes']),
             'url' => (string) $r['file_path'],
+            'thumb' => videos_thumb_url((string) $r['file_path']),
             'mime' => (string) $r['mime_type'],
         ];
     }

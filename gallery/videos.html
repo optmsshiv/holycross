@@ -289,16 +289,22 @@
 </section>
 
 <dialog id="vidDialog" class="vid-dialog" aria-labelledby="vidDialogTitle">
-  <div class="vid-dialog__head">
-    <p class="vid-dialog__meta" id="vidDialogMeta"></p>
-    <h3 id="vidDialogTitle"></h3>
-    <button type="button" class="vid-dialog__x" data-vid-close aria-label="Close video">&times;</button>
+  <div class="vid-dialog__panel">
+    <header class="vid-dialog__head">
+      <div>
+        <p class="vid-dialog__meta" id="vidDialogMeta"></p>
+        <h3 id="vidDialogTitle"></h3>
+      </div>
+      <button type="button" class="vid-dialog__x" data-vid-close aria-label="Close video">&times;</button>
+    </header>
+    <div class="vid-dialog__stage">
+      <video id="vidPlayer" controls playsinline preload="metadata"></video>
+    </div>
+    <div class="vid-dialog__foot">
+      <p class="vid-dialog__desc" id="vidDialogDesc"></p>
+      <button type="button" class="vid-dialog__close" data-vid-close>Close</button>
+    </div>
   </div>
-  <div class="vid-dialog__body">
-    <video id="vidPlayer" controls playsinline preload="metadata"></video>
-    <p class="vid-dialog__desc" id="vidDialogDesc"></p>
-  </div>
-  <div class="vid-dialog__foot"><button type="button" class="btn btn--primary" data-vid-close>Close</button></div>
 </dialog>
 
 <section class="admissions-band admissions-band--page">

@@ -17,7 +17,7 @@ function send_security_headers(bool $frameDeny = true): void {
        (URL.createObjectURL) — same-origin object URLs, never fetched from
        or sent to any server. Public site headers are untouched. */
     header("Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self'; "
-         . "img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; form-action 'self'; "
+         . "img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self'; connect-src 'self'; form-action 'self'; "
          . "base-uri 'self'; frame-ancestors 'none'; object-src 'none'");
     if (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') {
         header('Strict-Transport-Security: max-age=31536000; includeSubDomains');
