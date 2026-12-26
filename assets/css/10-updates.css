@@ -700,3 +700,39 @@ dialog.vid-dialog[open] { animation: vidIn .28s ease both; }
   .vid-btn-s { flex: 1 1 auto; text-align: center; }
   .vid-dialog__thumb { width: 96px; }
 }
+
+/* ===== Round 3 polish (video page) ===== */
+.vl-hero__crest { top: 50%; bottom: auto; left: auto; right: 6%; transform: translateY(-50%); width: clamp(240px, 26vw, 380px); opacity: .12; }
+@media (max-width: 760px) { .vl-hero__crest { display: none; } }
+
+.vl-feature { min-height: 427px; }
+.vl-feature__media { min-height: 0; height: 100%; }
+@media (max-width: 900px) { .vl-feature { min-height: 0; } .vl-feature__media { min-height: 240px; } }
+
+.vl-cal { width: 15px; height: 15px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; margin-right: 7px; }
+.vl-feature__meta, .vl-card__meta, .vl-short__meta, .vid-dialog__meta { display: flex; align-items: center; }
+
+.vl-dur { position: absolute; right: 12px; bottom: 12px; z-index: 3; padding: 4px 9px; border-radius: 6px; background: rgba(0,0,0,.78); color: #fff; font-size: 12px; font-weight: 600; letter-spacing: .02em; line-height: 1.2; font-variant-numeric: tabular-nums; }
+.vl-dur:empty { display: none; }
+
+/* Shorts section on light teal (#e6f0ee); reel cards stay dark */
+.vl-shorts-wrap { background: #e6f0ee; color: #0f4a45; }
+.vl-shorts-wrap .vl-head h2 { color: #0f4a45; }
+.vl-shorts-wrap .vl-count { color: rgba(15,61,58,.72); }
+.vl-shorts-wrap .eyebrow { color: #8a652c; }
+.vl-short__row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.vl-short .vl-dur { position: static; background: rgba(0,0,0,.65); }
+
+/* Plan a visit panel (reference layout) */
+.vl-cta { background: #0f4a45; padding: clamp(64px, 8vw, 96px) 0; }
+.vl-cta__panel { position: relative; overflow: hidden; border: 1px solid rgba(198,161,91,.4); border-radius: 18px; padding: clamp(48px, 6vw, 80px) clamp(20px, 4vw, 56px); background: radial-gradient(520px 260px at 100% 0%, rgba(198,161,91,.16), transparent 70%), #0d3f3b; }
+.vl-cta h2 { max-width: 760px; margin: 16px auto 18px; }
+.vl-cta p { margin: 0 auto 32px; max-width: 620px; }
+.vl-cta__yt { display: flex; justify-content: center; margin-top: 14px; }
+.vl-btn-yt { display: inline-flex; align-items: center; gap: 10px; padding: 14px 26px; border-radius: 999px; background: #c6a15b; border: 1px solid #c6a15b; color: #1d1608; font-size: 15px; font-weight: 700; text-decoration: none; }
+.vl-btn-yt:hover { background: #d8b874; }
+.vl-btn-yt svg { width: 20px; height: 20px; fill: currentColor; }
+.vl-btn-yt:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+
+.vl-cta__panel { text-align: center; }
+.vl-cta__panel .eyebrow { justify-content: center; }

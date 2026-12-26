@@ -47,6 +47,51 @@
   }
   function byNewest(a, b) { return a.iso < b.iso ? 1 : a.iso > b.iso ? -1 : b.id - a.id; }
 
+  /* Date line with calendar icon (no file size anywhere on the page) */
+  function calIcon() {
+    var s = document.createElementNS(SVG, 'svg');
+    s.setAttribute('viewBox', '0 0 24 24'); s.setAttribute('aria-hidden', 'true'); s.setAttribute('class', 'vl-cal');
+    var r = document.createElementNS(SVG, 'rect');
+    [['x', 3], ['y', 4], ['width', 18], ['height', 17], ['rx', 2]].forEach(function (a) { r.setAttribute(a[0], a[1]); });
+    var p = document.createElementNS(SVG, 'path'); p.setAttribute('d', 'M16 2v4M8 2v4M3 10h18');
+    s.appendChild(r); s.appendChild(p);
+    return s;
+  }
+  function setMetaDate(node, v) {
+    node.textContent = '';
+    if (!v.date) return;
+    node.appendChild(calIcon());
+    node.appendChild(document.createTextNode(v.date));
+  }
+
+  /* Duration: not stored in the database, so read it from each file's metadata in the browser */
+  var durNodes = {}, durKnown = {}, durBusy = {};
+  function durBadge(v) {
+    var s = el('span', 'vl-dur');
+    s.setAttribute('aria-hidden', 'true');
+    (durNodes[v.url] = durNodes[v.url] || []).push(s);
+    if (durKnown[v.url]) s.textContent = durKnown[v.url];
+    return s;
+  }
+  function probeAll(list) {
+    list.forEach(function (v) {
+      if (!v.url || durKnown[v.url] || durBusy[v.url]) return;
+      durBusy[v.url] = true;
+      var pv = document.createElement('video');
+      pv.preload = 'metadata'; pv.muted = true;
+      pv.addEventListener('loadedmetadata', function () {
+        var t = fmtDur(pv.duration);
+        if (t) {
+          durKnown[v.url] = t;
+          (durNodes[v.url] || []).forEach(function (n) { n.textContent = t; });
+        }
+        pv.removeAttribute('src'); pv.load();
+      });
+      pv.addEventListener('error', function () { pv.removeAttribute('src'); pv.load(); });
+      pv.src = v.url;
+    });
+  }
+
   /* ---------- player dialog ---------- */
   var ctx = [], idx = 0, opener = null;
 
@@ -75,7 +120,7 @@
     var v = ctx[i];
     $('vidDialogTag').textContent = v.category || (v.kind === 'short' ? 'Short' : 'Campus film');
     $('vidDialogTitle').textContent = v.title;
-    $('vidDialogMeta').textContent = [v.date, v.size].filter(Boolean).join(' · ');
+    setMetaDate($('vidDialogMeta'), v);
     $('vidDialogDesc').textContent = v.description || '';
     player.poster = v.thumb || '';
     player.src = v.url;
@@ -94,12 +139,6 @@
   }
   function closePlayer() { if (dlg.open) dlg.close(); }
 
-  player.addEventListener('loadedmetadata', function () {
-    var v = ctx[idx];
-    if (!v) return;
-    var d = fmtDur(player.duration);
-    $('vidDialogMeta').textContent = [v.date, d, v.size].filter(Boolean).join(' · ');
-  });
   $('vidPrev').addEventListener('click', function () { showAt(idx - 1); });
   $('vidNext').addEventListener('click', function () { showAt(idx + 1); });
   $('vidShare').addEventListener('click', function (e) {
@@ -138,12 +177,13 @@
     play.type = 'button'; play.setAttribute('aria-label', 'Play ' + v.title);
     play.addEventListener('click', function () { openPlayer(films, films.indexOf(v), play); });
     m.appendChild(play);
+    m.appendChild(durBadge(v));
     var b = el('div', 'vl-feature__body');
     b.appendChild(el('p', 'vl-feature__kicker', 'Campus film · ' + v.category));
     var h = el('h3', 'vl-feature__title', v.title); h.id = 'vlFeatTitle';
     b.appendChild(h);
     if (v.description) b.appendChild(el('p', 'vl-feature__desc', v.description));
-    b.appendChild(el('p', 'vl-feature__meta', [v.date, v.size].filter(Boolean).join(' · ')));
+    var fm = el('p', 'vl-feature__meta'); setMetaDate(fm, v); b.appendChild(fm);
     var acts = el('div', 'vl-feature__actions');
     var watch = el('button', 'vl-btn vl-btn--solid', 'Watch film');
     watch.type = 'button';
@@ -193,11 +233,12 @@
     c.setAttribute('aria-label', 'Play ' + v.title);
     var m = media(v, 'vl-card__media');
     m.appendChild(el('span', 'vl-card__play'));
+    m.appendChild(durBadge(v));
     var b = el('span', 'vl-card__body');
     b.appendChild(el('span', 'vl-card__kicker', v.category));
     b.appendChild(el('span', 'vl-card__title', v.title));
     if (v.description) b.appendChild(el('span', 'vl-card__desc', v.description));
-    b.appendChild(el('span', 'vl-card__meta', [v.date, v.size].filter(Boolean).join(' · ')));
+    var cm = el('span', 'vl-card__meta'); setMetaDate(cm, v); b.appendChild(cm);
     c.appendChild(m); c.appendChild(b);
     c.addEventListener('click', function () { openPlayer(list, list.indexOf(v), c); });
     return c;
@@ -233,7 +274,10 @@
       var b = el('span', 'vl-short__body');
       if (v.category) b.appendChild(el('span', 'vl-short__kicker', v.category));
       b.appendChild(el('span', 'vl-short__title', v.title));
-      if (v.date) b.appendChild(el('span', 'vl-short__meta', v.date));
+      var row = el('span', 'vl-short__row');
+      var sm = el('span', 'vl-short__meta'); setMetaDate(sm, v); row.appendChild(sm);
+      row.appendChild(durBadge(v));
+      b.appendChild(row);
       c.appendChild(b);
       c.addEventListener('click', function () { openPlayer(shorts, shorts.indexOf(v), c); });
       shortsBox.appendChild(c);
@@ -267,6 +311,7 @@
       $('vlStatShorts').textContent = String(shorts.length);
       $('vlStatCats').textContent = String(categories().length);
       renderShorts();
+      probeAll(all);
       if (!films.length) {
         status.textContent = 'No films have been published yet. Approved videos appear here.';
         renderFeatured(null);
