@@ -14,6 +14,8 @@ function admin_topbar(string $title, array $crumbs, array $user): void {
     echo '<div class="adm-top__titles"><h1>' . e($title) . '</h1>' . admin_breadcrumb($crumbs) . '</div>';
 
     echo '<div class="adm-top__right">';
+    // Live clock: date and time with seconds, AM/PM (kept in sync by admin.js)
+    echo '<time class="adm-clock" data-live-clock datetime="' . e(date('c')) . '">' . e(date('d M Y · h:i:s A')) . '</time>';
     // Global search — Stage 12 backend: /api/admin/search
     echo '<button class="adm-topbtn" type="button" data-gsearch-open aria-haspopup="dialog" title="Search website content">'
        . '<svg aria-hidden="true"><use href="#i-search"/></svg><span class="adm-topbtn__text">Search…</span>'

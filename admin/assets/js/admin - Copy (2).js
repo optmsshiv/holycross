@@ -21,7 +21,7 @@
     if (body) init.body = body;
     return fetch(path, init).then(function (r) {
       if (r.status === 401 && !path.endsWith("/login.php")) {
-        window.location.href = "/admin/session-expired.php";
+        window.location.href = "/admin/session-expired";
         return new Promise(function () {});
       }
       return r.json().catch(function () {
@@ -166,6 +166,12 @@
             dz.classList.remove("is-selected"); dz.classList.add("is-uploaded");
             var meta = dz.querySelector("[data-drop-meta]");
             if (meta) { meta.hidden = false; meta.textContent = "Uploaded: " + (res.data.name || "file"); }
+            /* swap the local object-URL preview for the real server URL */
+            var pv = dz.querySelector("img[data-drop-preview]");
+            if (pv && kind === "images") {
+              if (pv._objUrl) { URL.revokeObjectURL(pv._objUrl); pv._objUrl = null; }
+              pv.src = res.data.url; pv.hidden = false;
+            }
           }
           showToast("success", "File uploaded.");
           return true;
@@ -188,9 +194,14 @@
     var msgBox = form.querySelector("[data-form-msg]");
     if (msgBox) msgBox.hidden = true;
     form.querySelectorAll("[type=submit]").forEach(function (b) { b.disabled = true; b.classList.add("is-loading"); });
+    form.setAttribute("aria-busy", "true");
+    var unlockForm = function () {
+      form.removeAttribute("aria-busy");
+      form.querySelectorAll("[type=submit]").forEach(function (b) { b.disabled = false; b.classList.remove("is-loading"); });
+    };
     var submit = submitter || form.querySelector("[type=submit]");
     uploadFormFiles(form).then(function (uploadsOk) {
-    if (!uploadsOk) { form.querySelectorAll("[type=submit]").forEach(function (b) { b.disabled = false; b.classList.remove("is-loading"); }); return; }
+    if (!uploadsOk) { unlockForm(); return; }
     var data = {};
     new FormData(form).forEach(function (v, k) {
       if (k.endsWith("[]")) {
@@ -201,15 +212,21 @@
     });
     if (submitter && submitter.getAttribute("data-intent")) data.intent = submitter.getAttribute("data-intent");
     api(form.getAttribute("data-api"), { body: data }).then(function (res) {
-      form.querySelectorAll("[type=submit]").forEach(function (b) { b.disabled = false; b.classList.remove("is-loading"); });
       if (res.success) {
-        showToast("success", res.message || "Saved.");     /* only after server confirmation */
         var redirect = form.getAttribute("data-redirect") || (res.data && res.data.redirect) || null;
-        if (redirect) { setTimeout(function () { window.location.href = redirect; }, 450); return; }
+        if (redirect) {
+          /* keep the spinner spinning until the browser actually navigates */
+          showToast("success", res.message || "Saved.");     /* only after server confirmation */
+          setTimeout(function () { window.location.href = redirect; }, 450);
+          return;
+        }
+        unlockForm();
+        showToast("success", res.message || "Saved.");     /* only after server confirmation */
         if (msgBox) { msgBox.className = "adm-form-msg adm-form-msg--ok"; msgBox.textContent = res.message; msgBox.hidden = false; }
         if (form.hasAttribute("data-reset-on-success")) form.reset();
         return;
       }
+      unlockForm();
       showToast("error", res.message || "The server rejected the request.");
       if (msgBox) { msgBox.className = "adm-form-msg adm-form-msg--err"; msgBox.textContent = res.message; msgBox.hidden = false; }
       if (res.errors) Object.keys(res.errors).forEach(function (k) { fieldError(form, k, res.errors[k]); });
@@ -327,7 +344,7 @@
           if (!yes) return;
           logoutBtn.disabled = true;
           api("/api/auth/logout.php", { body: { csrf_token: CSRF } }).then(function () {
-            window.location.href = "/admin/login.php";
+            window.location.href = "/admin/login";
           });
         });
     });
@@ -353,6 +370,17 @@
       if (n > 0) { nCount.textContent = n > 99 ? "99+" : String(n); nCount.hidden = false; }
       else nCount.hidden = true;
     }
+    /* Badge: fetch only the unread count on page load and poll it, so new
+       enquiries show on the bell without opening the panel. The full list
+       still loads lazily on first open. */
+    function refreshCount() {
+      api("/api/notifications/index.php", { method: "GET" }).then(function (res) {
+        if (res && res.success && res.data) setCount(res.data.unread);
+      }).catch(function () { /* transient: keep the last known badge */ });
+    }
+    refreshCount();
+    setInterval(function () { if (!document.hidden) refreshCount(); }, 60000);
+    document.addEventListener("visibilitychange", function () { if (!document.hidden) refreshCount(); });
     function relTime(s) {
       var d = new Date(s.replace(" ", "T"));
       if (isNaN(d)) return s;
@@ -579,6 +607,23 @@
       dz.classList.add("is-selected");
       if (text) text.textContent = "Selected file";
       if (meta) { meta.hidden = false; meta.textContent = f.name + " · " + Math.max(1, Math.round(f.size / 1024)) + " KB — uploads when you save"; }
+      /* Step 4 fix: immediate visual preview of the picked image. */
+      var isImage = (input.accept || "").indexOf("image/") === 0 || /\.(jpe?g|png|webp)$/i.test(f.name);
+      var cur = dz.querySelector("[data-drop-current]");
+      if (cur) cur.hidden = true;
+      if (isImage) {
+        var pv = dz.querySelector("img[data-drop-preview]");
+        if (!pv) {
+          pv = document.createElement("img");
+          pv.className = "adm-drop__preview"; pv.setAttribute("data-drop-preview", ""); pv.alt = "";
+          dz.insertBefore(pv, dz.querySelector("label"));
+        }
+        if (pv._objUrl) URL.revokeObjectURL(pv._objUrl);
+        pv._objUrl = URL.createObjectURL(f);
+        pv.src = pv._objUrl; pv.hidden = false;
+        var doc = dz.querySelector(".adm-drop__preview--doc");
+        if (doc) doc.hidden = true;
+      }
     });
   });
 
@@ -741,4 +786,32 @@
   window.HCG = {
     api: api, toast: toast, showToast: showToast, confirm: confirmDialog, csrf: CSRF
   };
+
+  /* ---------------- Step 10b: per-type field labels ----------------
+     Forms carrying data-type-field + data-type-labels (JSON) relabel the
+     generic columns as the editor switches type, and hide fields marked
+     "— unused —" for the chosen type (admissions module). */
+  document.querySelectorAll("form[data-type-labels]").forEach(function (form) {
+    var sel = form.querySelector('[name="' + form.getAttribute("data-type-field") + '"]');
+    if (!sel) return;
+    var labels = {};
+    try { labels = JSON.parse(form.getAttribute("data-type-labels")); } catch (err) { return; }
+    function applyTypeLabels() {
+      var map = labels[sel.value] || {};
+      Object.keys(map).forEach(function (key) {
+        var wrap = form.querySelector('[data-field="' + key + '"]');
+        if (!wrap) return;
+        var unused = map[key].indexOf("\u2014") === 0;
+        wrap.hidden = unused;
+        var lab = wrap.querySelector("label, .adm-field__label");
+        if (lab && !unused) {
+          var req = lab.querySelector(".req");
+          lab.textContent = map[key];
+          if (req) lab.appendChild(req);
+        }
+      });
+    }
+    sel.addEventListener("change", applyTypeLabels);
+    applyTypeLabels();
+  });
 })();

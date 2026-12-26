@@ -154,7 +154,7 @@ function cms_render_index(string $module): void {
         $titleCell = '<a class="adm-rowlink" href="/admin/' . $module . '/view?id=' . $id . '">' . e($r['title']) . '</a>'
                    . '<br><small>' . e($r['slug']) . '</small>';
         $statusCell = adm_status_badge((string) $r['status'])
-            . ($r['status'] === 'scheduled' && $r['published_at'] ? '<br><small>goes live ' . e(cms_fmt_date($r['published_at'], 'd M Y, g:i a')) . '</small>' : '');
+            . ($r['status'] === 'scheduled' && $r['published_at'] ? '<br><small>goes live ' . e(cms_fmt_date($r['published_at'], 'd M Y · h:i:s A')) . '</small>' : '');
         $quickStatus = function (string $label, string $to, string $confirm) use ($module, $id, $mod): string {
             return '<button class="adm-btn adm-btn--ghost adm-btn--sm" type="button" data-confirm="' . e($confirm)
                 . '" data-confirm-title="' . e($label) . ' ' . e($mod['one']) . '?" data-confirm-ok="' . e($label)
@@ -177,7 +177,7 @@ function cms_render_index(string $module): void {
         $cells = match ($module) {
             'news' => [$mediaCell($r), $titleCell, e($r['category']), $statusCell, e($r['author_name'] ?? $r['created_by_name'] ?? '—'),
                        cms_date_short($r['published_at']), cms_date_short($r['updated_at']), $actions],
-            'events' => [$mediaCell($r), $titleCell, e(cms_fmt_date($r['event_date'])) . ($r['start_time'] ? '<br><small>' . e(date('g:i a', strtotime((string) $r['start_time']))) . '</small>' : ''),
+            'events' => [$mediaCell($r), $titleCell, e(cms_fmt_date($r['event_date'])) . ($r['start_time'] ? '<br><small>' . e(date('h:i:s A', strtotime((string) $r['start_time']))) . '</small>' : ''),
                          e($r['location'] ?: '—'), e($r['category']), $statusCell, cms_date_short($r['updated_at']), $actions],
             'notices' => [$mediaCell($r), $titleCell, e($r['notice_type']), cms_date_short($r['published_at']),
                           $r['expiry_date'] ? e(cms_fmt_date($r['expiry_date'])) . (strtotime((string) $r['expiry_date']) < strtotime('today') ? ' <span class="adm-badge adm-badge--failed">Expired</span>' : '') : '<span class="adm-muted">No expiry</span>',
@@ -519,7 +519,7 @@ function cms_render_view(string $module): void {
     }
     if ($module === 'events') {
         $kv('Event date', e(cms_fmt_date($row['event_date'])));
-        $kv('Time', e(trim(($row['start_time'] ? date('g:i a', strtotime((string) $row['start_time'])) : '') . ($row['end_time'] ? ' – ' . date('g:i a', strtotime((string) $row['end_time'])) : '')) ) ?: '—');
+        $kv('Time', e(trim(($row['start_time'] ? date('h:i:s A', strtotime((string) $row['start_time'])) : '') . ($row['end_time'] ? ' – ' . date('h:i:s A', strtotime((string) $row['end_time'])) : '')) ) ?: '—');
         $kv('Location', e((string) ($row['location'] ?: '—')));
     }
     if ($module === 'circulars') {
@@ -527,13 +527,13 @@ function cms_render_view(string $module): void {
         $kv('Issued date', e(cms_fmt_date($row['issued_date'])));
     }
     if ($module === 'notices') $kv('Expiry', $row['expiry_date'] ? e(cms_fmt_date($row['expiry_date'])) : 'No expiry');
-    $kv('Published at', $row['published_at'] ? e(cms_fmt_date($row['published_at'], 'd M Y, g:i a')) : '—');
+    $kv('Published at', $row['published_at'] ? e(cms_fmt_date($row['published_at'], 'd M Y · h:i:s A')) : '—');
     if ($module === 'news') $kv('Author', e((string) ($row['author_name'] ?? $row['created_by_name'] ?? '—')));
-    $kv('Created', e(cms_fmt_date($row['created_at'], 'd M Y, g:i a')) . ' by ' . e((string) ($row['created_by_name'] ?? 'system')));
-    $kv('Updated', e(cms_fmt_date($row['updated_at'], 'd M Y, g:i a')));
+    $kv('Created', e(cms_fmt_date($row['created_at'], 'd M Y · h:i:s A')) . ' by ' . e((string) ($row['created_by_name'] ?? 'system')));
+    $kv('Updated', e(cms_fmt_date($row['updated_at'], 'd M Y · h:i:s A')));
     if ($public && $module === 'downloads') $kv('Public link', '<a href="/download/' . e((string) $row['slug']) . '/" target="_blank" rel="noopener">/download/' . e((string) $row['slug']) . '/ ↗</a>');
     elseif ($public) $kv('Public page', '<a href="/' . $module . '/' . e((string) $row['slug']) . '/" target="_blank" rel="noopener">/' . e($module) . '/' . e((string) $row['slug']) . '/ ↗</a>');
-    elseif ($status === 'scheduled') $kv('Public page', 'Goes live ' . e(cms_fmt_date($row['published_at'], 'd M Y, g:i a')));
+    elseif ($status === 'scheduled') $kv('Public page', 'Goes live ' . e(cms_fmt_date($row['published_at'], 'd M Y · h:i:s A')));
     else $kv('Public page', '<span class="adm-muted">Not publicly visible (' . e($status) . ')</span>');
     echo '</dl>';
 

@@ -93,7 +93,7 @@ function enquiries_list_page(string $type): void {
         $unreadDot = ((int) $r['is_read'] === 0)
             ? ' <span class="adm-dot adm-dot--new" title="Unread" aria-label="Unread"></span>' : '';
         echo '<tr' . ((int) $r['is_read'] === 0 ? ' class="is-unread"' : '') . '>'
-           . '<td>' . e(cms_fmt_date((string) $r['created_at'], 'd M Y · H:i')) . $unreadDot . '</td>'
+           . '<td>' . e(cms_fmt_date((string) $r['created_at'], 'd M Y · h:i:s A')) . $unreadDot . '</td>'
            . '<td><strong>' . $from[0] . '</strong><br><span class="adm-muted">' . e((string) $from[1])
            . ($from[2] !== '' && $from[2] !== null ? ' · ' . e((string) $from[2]) : '') . '</span></td>'
            . '<td>' . $detail . '</td>'
@@ -150,7 +150,7 @@ function enquiries_view_page(): void {
     foreach ($fields as $label => $value) {
         echo '<dt>' . e($label) . '</dt><dd>' . e((string) $value) . '</dd>';
     }
-    echo '<dt>Received</dt><dd>' . e(cms_fmt_date((string) $r['created_at'], 'd M Y · H:i')) . '</dd>';
+    echo '<dt>Received</dt><dd>' . e(cms_fmt_date((string) $r['created_at'], 'd M Y · h:i:s A')) . '</dd>';
     echo '<dt>Status</dt><dd>' . enq_badge((string) $r['status']) . '</dd>';
     if ($canManage && !empty($r['ip_address'])) {
         echo '<dt>Submitted from IP</dt><dd>' . e((string) $r['ip_address']) . '</dd>';

@@ -815,3 +815,22 @@
     applyTypeLabels();
   });
 })();
+
+
+/* Top-bar clock: date and time with seconds, AM/PM. Updates every second. */
+(function () {
+  var clock = document.querySelector('[data-live-clock]');
+  if (!clock) return;
+  var MON = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  function pad(n) { return (n < 10 ? '0' : '') + n; }
+  function tick() {
+    var d = new Date();
+    var h = d.getHours(), ampm = h >= 12 ? 'PM' : 'AM';
+    h = h % 12; if (h === 0) h = 12;
+    clock.textContent = pad(d.getDate()) + ' ' + MON[d.getMonth()] + ' ' + d.getFullYear()
+      + ' · ' + pad(h) + ':' + pad(d.getMinutes()) + ':' + pad(d.getSeconds()) + ' ' + ampm;
+    clock.setAttribute('datetime', d.toISOString());
+  }
+  tick();
+  setInterval(tick, 1000);
+})();
