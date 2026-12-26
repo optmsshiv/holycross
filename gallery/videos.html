@@ -273,6 +273,7 @@
 
 <main id="main">
 <section class="vl-hero">
+  <svg class="crest vl-hero__crest" aria-hidden="true"><use href="#crest"/></svg>
   <div class="container">
     <nav class="breadcrumb breadcrumb--dark" aria-label="Breadcrumb">
       <a href="/">Home</a> <span class="breadcrumb__sep" aria-hidden="true">/</span> <a href="/gallery/">Gallery</a> <span class="breadcrumb__sep" aria-hidden="true">/</span> <span class="breadcrumb__current" aria-current="page">Video Library</span>
@@ -282,8 +283,8 @@
     <p class="vl-hero__lede">Step inside the classrooms, laboratories, cultural stages and playgrounds of Holy Cross Girls School, Madhepura, captured in short films the school has approved.</p>
     <ul class="vl-hero__stats">
       <li><strong id="vlStatFilms">&hellip;</strong> approved films</li>
+      <li><strong id="vlStatShorts">&hellip;</strong> shorts</li>
       <li><strong id="vlStatCats">&hellip;</strong> categories</li>
-      <li><strong>MP4 &amp; WebM</strong> archive</li>
     </ul>
   </div>
 </section>
@@ -332,6 +333,19 @@
   </div>
 </section>
 
+<section class="vl-section vl-shorts-wrap" id="vlShortsWrap" hidden>
+  <div class="container">
+    <header class="vl-head">
+      <div>
+        <div class="eyebrow eyebrow--rule">Campus shorts</div>
+        <h2>Vertical Reels from Everyday School Life</h2>
+      </div>
+      <p class="vl-count">Short vertical clips approved by the school.</p>
+    </header>
+    <div class="vl-shorts" id="vlShorts"></div>
+  </div>
+</section>
+
 <section class="vl-cta">
   <div class="container">
     <div class="eyebrow eyebrow--rule eyebrow--on-dark">Experience Holy Cross</div>
@@ -348,18 +362,31 @@
 <dialog id="vidDialog" class="vid-dialog" aria-labelledby="vidDialogTitle">
   <div class="vid-dialog__panel">
     <header class="vid-dialog__head">
-      <div>
-        <p class="vid-dialog__meta" id="vidDialogMeta"></p>
+      <div class="vid-dialog__headtext">
+        <span class="vid-dialog__tag" id="vidDialogTag"></span>
         <h3 id="vidDialogTitle"></h3>
       </div>
       <button type="button" class="vid-dialog__x" data-vid-close aria-label="Close video">&times;</button>
     </header>
-    <div class="vid-dialog__stage">
-      <video id="vidPlayer" controls playsinline preload="metadata"></video>
-    </div>
-    <div class="vid-dialog__foot">
-      <p class="vid-dialog__desc" id="vidDialogDesc"></p>
-      <button type="button" class="vid-dialog__close" data-vid-close>Close</button>
+    <div class="vid-dialog__layout">
+      <div class="vid-dialog__main">
+        <div class="vid-dialog__stage">
+          <video id="vidPlayer" controls playsinline preload="metadata"></video>
+        </div>
+        <div class="vid-dialog__bar">
+          <p class="vid-dialog__meta" id="vidDialogMeta"></p>
+          <div class="vid-dialog__nav">
+            <button type="button" class="vid-btn-s" id="vidPrev">Prev</button>
+            <button type="button" class="vid-btn-s" id="vidNext">Next</button>
+            <button type="button" class="vid-btn-s vid-btn-s--solid" id="vidShare">Share link</button>
+          </div>
+        </div>
+        <p class="vid-dialog__desc" id="vidDialogDesc"></p>
+      </div>
+      <aside class="vid-dialog__side" aria-labelledby="vidUpNext">
+        <h4 class="vid-dialog__upnext" id="vidUpNext">Up next</h4>
+        <ol class="vid-dialog__list" id="vidList"></ol>
+      </aside>
     </div>
   </div>
 </dialog>

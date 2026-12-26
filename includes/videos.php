@@ -149,8 +149,10 @@ function videos_validate_fields(array $in): array {
         if (!$d || $d->format('Y-m-d') !== $eventDate) $errors['event_date'] = 'Enter a valid date.';
     }
     $description = input_str($in, 'description', 500);
+    $kind = input_str($in, 'kind', 10);
+    if (!in_array($kind, ['video', 'short'], true)) $kind = 'video';
     return [$errors, [
-        'title' => trim($title), 'category' => $category,
+        'kind' => $kind, 'title' => trim($title), 'category' => $category,
         'event_date' => $eventDate !== '' ? $eventDate : null, 'description' => trim($description),
     ]];
 }
@@ -201,10 +203,10 @@ function videos_save(?int $id, array $in, ?array $file, string $action, int $use
 
     if ($existing === null) {
         $st = $pdo->prepare('INSERT INTO gallery_videos
-            (title, description, category, event_date, file_path, original_filename, mime_type, size_bytes,
+            (kind, title, description, category, event_date, file_path, original_filename, mime_type, size_bytes,
              status, published_at, created_by, updated_by)
-            VALUES (?,?,?,?,?,?,?,?,?,?,?,?)');
-        $st->execute([$clean['title'], $clean['description'], $clean['category'], $clean['event_date'],
+            VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)');
+        $st->execute([$clean['kind'], $clean['title'], $clean['description'], $clean['category'], $clean['event_date'],
             $publicPath, $upload['name'], $upload['mime'], $upload['size'],
             $status, $status === 'published' ? $now : null, $userId, $userId]);
         $newId = (int) $pdo->lastInsertId();
@@ -215,11 +217,11 @@ function videos_save(?int $id, array $in, ?array $file, string $action, int $use
     $publishedAt = $existing['published_at'];
     if ($status === 'published' && $publishedAt === null) $publishedAt = $now;
     if ($status === 'draft') $publishedAt = null;
-    $st = $pdo->prepare('UPDATE gallery_videos SET title=?, description=?, category=?, event_date=?,
+    $st = $pdo->prepare('UPDATE gallery_videos SET kind=?, title=?, description=?, category=?, event_date=?,
         file_path=COALESCE(?, file_path), original_filename=COALESCE(?, original_filename),
         mime_type=COALESCE(?, mime_type), size_bytes=COALESCE(?, size_bytes),
         status=?, published_at=?, updated_by=? WHERE id=?');
-    $st->execute([$clean['title'], $clean['description'], $clean['category'], $clean['event_date'],
+    $st->execute([$clean['kind'], $clean['title'], $clean['description'], $clean['category'], $clean['event_date'],
         $publicPath, $upload['name'] ?? null, $upload['mime'] ?? null, $upload['size'] ?? null,
         $status, $publishedAt, $userId, $existing['id']]);
     if ($publicPath !== null && $existing['file_path']) {
@@ -266,7 +268,7 @@ function videos_admin_list(string $status, string $q): array {
 
 /** Public list: approved, not deleted. */
 function videos_public_list(): array {
-    $st = db()->query("SELECT id, title, description, category, event_date, file_path, mime_type, size_bytes, published_at
+    $st = db()->query("SELECT id, kind, title, description, category, event_date, file_path, mime_type, size_bytes, published_at
         FROM gallery_videos WHERE status = 'published' AND deleted_at IS NULL
         ORDER BY COALESCE(event_date, DATE(published_at)) DESC, id DESC");
     return $st->fetchAll();

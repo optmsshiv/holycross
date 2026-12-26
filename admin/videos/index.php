@@ -23,8 +23,11 @@ echo '<div class="vd-page">';
 echo admin_page_header([
     'title' => 'Videos',
     'description' => 'Upload school videos. New uploads stay as drafts until someone approves them.',
-    'primary_action' => $canCreate ? ['label' => 'Upload video', 'href' => '/admin/videos/create'] : null,
+    'primary_action' => $canCreate ? ['label' => 'Upload film', 'href' => '/admin/videos/create'] : null,
 ]);
+if ($canCreate) {
+    echo '<div class="vd-quick"><a class="vd-btn vd-btn--gold" href="/admin/videos/create?kind=short">Upload short (vertical reel)</a><span class="vd-hint">Shorts appear in the Shorts section of the public video page.</span></div>';
+}
 
 $msg = videos_flash_text(input_str($_GET, 'msg', 20));
 if ($msg !== '') echo '<p class="vd-flash" role="status">' . e($msg) . '</p>';
@@ -40,9 +43,9 @@ echo '<button class="vd-btn vd-btn--ghost" type="submit">Filter</button>';
 echo '</form>';
 
 echo '<div class="vd-card vd-table-wrap"><table class="vd-table">';
-echo '<thead><tr><th scope="col">Thumbnail</th><th scope="col">Title</th><th scope="col">Category</th><th scope="col">Event date</th><th scope="col">Size</th><th scope="col">Status</th><th scope="col">Actions</th></tr></thead><tbody>';
+echo '<thead><tr><th scope="col">Thumbnail</th><th scope="col">Title</th><th scope="col">Type</th><th scope="col">Category</th><th scope="col">Event date</th><th scope="col">Size</th><th scope="col">Status</th><th scope="col">Actions</th></tr></thead><tbody>';
 if (!$rows) {
-    echo '<tr><td colspan="7" class="vd-empty">No videos yet. Upload the first one.</td></tr>';
+    echo '<tr><td colspan="8" class="vd-empty">No videos yet. Upload the first one.</td></tr>';
 }
 foreach ($rows as $r) {
     $id = (int) $r['id'];
@@ -51,6 +54,7 @@ foreach ($rows as $r) {
     echo '<tr>';
     echo '<td class="vd-cell-thumb" data-label="Thumbnail">' . videos_thumb_html($thumb, 'Thumbnail for ' . $r['title']) . '</td>';
     echo '<td class="vd-title-cell" data-label="Title"><span class="vd-title">' . e($r['title']) . '</span><span class="vd-sub">' . e($r['original_filename']) . '</span></td>';
+    echo '<td data-label="Type">' . videos_kind_badge((string) $r['kind']) . '</td>';
     echo '<td data-label="Category">' . e($r['category']) . '</td>';
     echo '<td data-label="Event date">' . ($r['event_date'] ? e(date('d M Y', strtotime((string) $r['event_date']))) : '—') . '</td>';
     echo '<td class="vd-nowrap" data-label="Size">' . e(videos_fmt_size((int) $r['size_bytes'])) . '</td>';

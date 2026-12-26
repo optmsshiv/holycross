@@ -24,6 +24,12 @@ function videos_assets(): string {
     return '<link rel="stylesheet" href="/admin/assets/css/videos.css">';
 }
 
+function videos_kind_badge(string $k): string {
+    return $k === 'short'
+        ? '<span class="vd-badge vd-badge--short">Short</span>'
+        : '<span class="vd-badge vd-badge--film">Film</span>';
+}
+
 function videos_status_badge(string $s): string {
     $label = match ($s) { 'published' => 'Published', 'archived' => 'Archived', default => 'Draft' };
     $cls = match ($s) { 'published' => 'vd-badge--published', 'archived' => 'vd-badge--archived', default => 'vd-badge--draft' };
@@ -48,7 +54,12 @@ function videos_render_form(?array $row, array $errors, array $old, bool $canPub
     echo csrf_field();
     if (!empty($errors['form'])) echo '<p class="vd-error" role="alert">' . e($errors['form']) . '</p>';
 
+    $selKind = $old['kind'] ?? $row['kind'] ?? (($_GET['kind'] ?? '') === 'short' ? 'short' : 'video');
     echo '<div class="vd-form-grid">';
+    echo '<div class="vd-field vd-span-2"><span class="vd-label">Type</span><div class="vd-kind" role="radiogroup" aria-label="Video type">';
+    echo '<label class="vd-kind__opt"><input type="radio" name="kind" value="video"' . ($selKind !== 'short' ? ' checked' : '') . '><span><strong>Film</strong><small>Landscape campus film (16:9)</small></span></label>';
+    echo '<label class="vd-kind__opt"><input type="radio" name="kind" value="short"' . ($selKind === 'short' ? ' checked' : '') . '><span><strong>Short</strong><small>Vertical reel (9:16), shown in the Shorts section</small></span></label>';
+    echo '</div></div>';
     echo '<div class="vd-field vd-span-2"><label for="vt">Title</label><input class="vd-input" id="vt" name="title" maxlength="190" required value="' . $v('title') . '">' . $err('title') . '</div>';
     echo '<div class="vd-field"><label for="vc">Category</label><select class="vd-input" id="vc" name="category">';
     foreach (videos_categories() as $c) {

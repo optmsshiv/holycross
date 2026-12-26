@@ -21,6 +21,7 @@ try {
             'title' => (string) $r['title'],
             'description' => (string) $r['description'],
             'category' => (string) $r['category'],
+            'kind' => $r['kind'] === 'short' ? 'short' : 'video',
             'date' => $date ? date('d M Y', strtotime($date)) : '',
             'iso' => $date ? substr($date, 0, 10) : '',
             'size' => videos_fmt_size((int) $r['size_bytes']),
