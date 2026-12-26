@@ -61,16 +61,20 @@ function videos_render_form(?array $row, array $errors, array $old, bool $canPub
     echo '</div>';
 
     echo '<div class="vd-dropzone">';
-    echo '<div class="vd-field"><label for="vf">' . ($isEdit ? 'Replace video file (optional)' : 'Video file') . '</label>';
-    echo '<input class="vd-input" data-vd-video id="vf" type="file" name="video" accept="video/mp4,video/webm,.mp4,.webm"' . ($isEdit ? '' : ' required') . '>';
+    echo '<div class="vd-field"><p class="vd-panel-title">' . ($isEdit ? 'Replace video file (optional)' : 'Video file') . '</p>';
+    echo '<label class="vd-file" for="vf"><span class="vd-btn vd-btn--ghost">Choose video</span>';
+    echo '<span class="vd-file__name" data-vd-name>' . ($isEdit ? 'Keep current file' : 'No file chosen') . '</span>';
+    echo '<input class="vd-sr-only" data-vd-video id="vf" type="file" name="video" accept="video/mp4,video/webm,.mp4,.webm"' . ($isEdit ? '' : ' required') . '></label>';
     echo '<p class="vd-hint">MP4 or WebM, up to 100 MB.' . ($isEdit ? ' Current file: ' . e((string) $row['original_filename']) . '.' : '') . '</p>' . $err('video') . '</div>';
     echo '<div class="vd-thumb-row">';
     echo '<div class="vd-thumb-preview" data-vd-preview>';
     if ($currentThumb) echo '<img src="' . e($currentThumb) . '" alt="Current thumbnail">';
     else echo 'No thumbnail yet';
     echo '</div>';
-    echo '<div class="vd-field"><label for="vth">Thumbnail image <span class="vd-hint">(optional)</span></label>';
-    echo '<input class="vd-input" data-vd-thumb id="vth" type="file" name="thumb" accept="image/jpeg,image/png,image/webp">';
+    echo '<div class="vd-field"><p class="vd-panel-title">Thumbnail image <span class="vd-hint">(optional)</span></p>';
+    echo '<label class="vd-file" for="vth"><span class="vd-btn vd-btn--ghost">Choose image</span>';
+    echo '<span class="vd-file__name" data-vd-thumb-name>No image chosen</span>';
+    echo '<input class="vd-sr-only" data-vd-thumb id="vth" type="file" name="thumb" accept="image/jpeg,image/png,image/webp"></label>';
     echo '<p class="vd-hint">Leave empty and a frame from the video is used automatically. JPEG, PNG or WebP, up to 5 MB.</p>' . $err('thumb') . '</div>';
     echo '</div></div>';
 

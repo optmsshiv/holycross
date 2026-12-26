@@ -49,13 +49,13 @@ foreach ($rows as $r) {
     $st = (string) $r['status'];
     $thumb = videos_thumb_url((string) $r['file_path']);
     echo '<tr>';
-    echo '<td>' . videos_thumb_html($thumb, 'Thumbnail for ' . $r['title']) . '</td>';
-    echo '<td><span class="vd-title">' . e($r['title']) . '</span><span class="vd-sub">' . e($r['original_filename']) . '</span></td>';
-    echo '<td>' . e($r['category']) . '</td>';
-    echo '<td>' . ($r['event_date'] ? e(date('d M Y', strtotime((string) $r['event_date']))) : '—') . '</td>';
-    echo '<td class="vd-nowrap">' . e(videos_fmt_size((int) $r['size_bytes'])) . '</td>';
-    echo '<td>' . videos_status_badge($st) . '</td>';
-    echo '<td><div class="vd-actions">';
+    echo '<td class="vd-cell-thumb" data-label="Thumbnail">' . videos_thumb_html($thumb, 'Thumbnail for ' . $r['title']) . '</td>';
+    echo '<td class="vd-title-cell" data-label="Title"><span class="vd-title">' . e($r['title']) . '</span><span class="vd-sub">' . e($r['original_filename']) . '</span></td>';
+    echo '<td data-label="Category">' . e($r['category']) . '</td>';
+    echo '<td data-label="Event date">' . ($r['event_date'] ? e(date('d M Y', strtotime((string) $r['event_date']))) : '—') . '</td>';
+    echo '<td class="vd-nowrap" data-label="Size">' . e(videos_fmt_size((int) $r['size_bytes'])) . '</td>';
+    echo '<td data-label="Status">' . videos_status_badge($st) . '</td>';
+    echo '<td class="vd-cell-actions" data-label="Actions"><div class="vd-actions">';
     if ($canEdit) echo '<a class="vd-btn vd-btn--ghost" href="/admin/videos/edit?id=' . $id . '">Edit</a>';
     $op = fn(string $op, string $label, string $cls = 'vd-btn--ghost') => '<form method="post" action="/admin/videos/">' . csrf_field()
         . '<input type="hidden" name="id" value="' . $id . '"><input type="hidden" name="op" value="' . $op . '">'

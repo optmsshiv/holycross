@@ -13,6 +13,18 @@
   var text = form.querySelector('[data-vd-progress-text]');
   var buttons = form.querySelectorAll('button[name="action"]');
   var customThumb = false;
+  var nameOut = form.querySelector('[data-vd-name]');
+  var thumbNameOut = form.querySelector('[data-vd-thumb-name]');
+  function showName(input, out, fallback) {
+    if (!input || !out) return;
+    input.addEventListener('change', function () {
+      var f = input.files && input.files[0];
+      out.textContent = f ? f.name : fallback;
+      out.classList.toggle('is-chosen', !!f);
+    });
+  }
+  showName(fileInput, nameOut, nameOut ? nameOut.textContent : 'No file chosen');
+  showName(thumbInput, thumbNameOut, 'No image chosen');
   var previewUrl = null;
 
   function setPreview(src) {
@@ -67,6 +79,7 @@
             var dt = new DataTransfer();
             dt.items.add(new File([blob], 'frame.jpg', { type: 'image/jpeg' }));
             thumbInput.files = dt.files;
+            if (thumbNameOut) { thumbNameOut.textContent = 'Frame captured from the video'; thumbNameOut.classList.add('is-chosen'); }
             if (previewUrl) URL.revokeObjectURL(previewUrl);
             previewUrl = URL.createObjectURL(blob);
             setPreview(previewUrl);
