@@ -1,5 +1,5 @@
 <?php
-/** Edit a video's details, or replace its file. */
+/** Edit a video's details, replace its file or thumbnail. */
 declare(strict_types=1);
 require_once __DIR__ . '/../includes/layout.php';
 require_once __DIR__ . '/_shared.php';
@@ -18,11 +18,9 @@ if (is_post()) {
     if (videos_post_too_large()) {
         $errors['video'] = 'The video is larger than the server allows. Please upload a smaller file or ask the web host to raise the upload limit.';
     } else {
-        $wantPublish = ($_POST['action'] ?? '') === 'publish' && $canPublish;
-        // 'keep' retains the current status; 'draft' and 'publish' are explicit.
-        $keepPublished = ($_POST['action'] ?? '') === 'keep' && $row['status'] === 'published';
-        $action = $wantPublish || $keepPublished ? 'publish' : 'draft';
-        $res = videos_save($id, $_POST, $_FILES['video'] ?? null, $action, (int) $user['id']);
+        $action = (string) ($_POST['action'] ?? 'keep');
+        if ($action === 'publish' && !$canPublish) $action = 'keep';
+        $res = videos_save($id, $_POST, $_FILES['video'] ?? null, $action, (int) $user['id'], $_FILES['thumb'] ?? null);
         if ($res['ok']) redirect('/admin/videos/?msg=saved');
         $errors = $res['errors'];
         $old = $_POST;
@@ -30,5 +28,5 @@ if (is_post()) {
 }
 
 echo admin_page_header(['title' => 'Edit video', 'description' => 'Current status: ' . ucfirst((string) $row['status']) . '.']);
-videos_render_form($row, $errors, $old, $canPublish, 'edit');
+videos_render_form($row, $errors, $old, $canPublish);
 admin_page_end();

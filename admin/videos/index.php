@@ -1,5 +1,5 @@
 <?php
-/** Video library list: filter, approve, unpublish, archive, delete. */
+/** Video library list: thumbnails, filter, approve, unpublish, archive, delete. */
 declare(strict_types=1);
 require_once __DIR__ . '/../includes/layout.php';
 require_once __DIR__ . '/_shared.php';
@@ -18,50 +18,52 @@ $canPublish = can('gallery.publish');
 $canEdit = can('gallery.edit');
 $canDelete = can('gallery.delete');
 
+echo videos_assets();
+echo '<div class="vd-page">';
 echo admin_page_header([
     'title' => 'Videos',
     'description' => 'Upload school videos. New uploads stay as drafts until someone approves them.',
     'primary_action' => $canCreate ? ['label' => 'Upload video', 'href' => '/admin/videos/create'] : null,
 ]);
 
-echo '<style>.vid-admin{display:grid;gap:16px}.vid-admin .adm-card{padding:16px}.vid-admin form.vid-filter{display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end}.vid-admin label{display:grid;gap:6px;font-size:13px;font-weight:600;color:#1f3b38}.vid-admin input,.vid-admin select{padding:9px 12px;border:1px solid #cdd6d3;border-radius:6px;font:inherit;background:#fff}.vid-admin table{width:100%;border-collapse:collapse;font-size:14px}.vid-admin th{text-align:left;padding:12px 14px;background:#f3f6f5;color:#1f3b38;font-size:12px;letter-spacing:.06em;text-transform:uppercase}.vid-admin td{padding:14px;border-top:1px solid #e6ecea;vertical-align:top}.vid-admin .vid-actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.vid-admin .vid-actions form{margin:0}.vid-admin button.btn,.vid-admin a.btn{cursor:pointer}</style>';
-echo '<div class="vid-admin">';
 $msg = videos_flash_text(input_str($_GET, 'msg', 20));
-if ($msg !== '') echo '<p role="status" class="adm-card" style="padding:12px 16px">' . e($msg) . '</p>';
+if ($msg !== '') echo '<p class="vd-flash" role="status">' . e($msg) . '</p>';
 
-echo '<div class="adm-card"><form class="vid-filter" method="get" action="/admin/videos/">';
-echo '<label>Search<input name="q" value="' . e($q) . '" maxlength="80"></label>';
-echo '<label>Status<select name="status">';
+echo '<form class="vd-card vd-toolbar" method="get" action="/admin/videos/">';
+echo '<div class="vd-field"><label for="vq">Search</label><input class="vd-input vd-input--sm" id="vq" name="q" value="' . e($q) . '" maxlength="80" placeholder="Title or category"></div>';
+echo '<div class="vd-field"><label for="vs">Status</label><select class="vd-input vd-input--sm" id="vs" name="status">';
 foreach (['' => 'All', 'draft' => 'Drafts (awaiting approval)', 'published' => 'Published', 'archived' => 'Archived'] as $k => $l) {
     echo '<option value="' . e($k) . '"' . ($status === $k ? ' selected' : '') . '>' . e($l) . '</option>';
 }
-echo '</select></label><button class="btn btn--secondary btn--sm" type="submit">Filter</button></form></div>';
+echo '</select></div>';
+echo '<button class="vd-btn vd-btn--ghost" type="submit">Filter</button>';
+echo '</form>';
 
-echo '<div class="adm-card" style="padding:0;overflow-x:auto"><table>';
-echo '<thead><tr>';
-foreach (['Title', 'Category', 'Event date', 'Size', 'Status', 'Actions'] as $h) echo '<th>' . $h . '</th>';
-echo '</tr></thead><tbody>';
+echo '<div class="vd-card vd-table-wrap"><table class="vd-table">';
+echo '<thead><tr><th scope="col">Thumbnail</th><th scope="col">Title</th><th scope="col">Category</th><th scope="col">Event date</th><th scope="col">Size</th><th scope="col">Status</th><th scope="col">Actions</th></tr></thead><tbody>';
 if (!$rows) {
-    echo '<tr><td colspan="6" style="padding:24px 14px;color:#5b6664">No videos yet.</td></tr>';
+    echo '<tr><td colspan="7" class="vd-empty">No videos yet. Upload the first one.</td></tr>';
 }
 foreach ($rows as $r) {
     $id = (int) $r['id'];
     $st = (string) $r['status'];
+    $thumb = videos_thumb_url((string) $r['file_path']);
     echo '<tr>';
-    echo '<td>'.'<strong>' . e($r['title']) . '</strong><br><span style="color:#5b6664;font-size:12px">' . e($r['original_filename']) . '</span></td>';
-    echo '<td>'.'' . e($r['category']) . '</td>';
-    echo '<td>'.'' . ($r['event_date'] ? e(date('d M Y', strtotime((string) $r['event_date']))) : '—') . '</td>';
-    echo '<td>'.'' . e(videos_fmt_size((int) $r['size_bytes'])) . '</td>';
-    echo '<td>'.'' . videos_status_badge($st) . '</td>';
-    echo '<td>'.'<div style="display:flex;gap:8px;flex-wrap:wrap">';
-    if ($canEdit) echo '<a class="btn btn--secondary btn--sm" href="/admin/videos/edit?id=' . $id . '">Edit</a>';
-    $op = fn(string $op, string $label, string $cls = 'btn--secondary') => '<form method="post" action="/admin/videos/" style="margin:0">' . csrf_field()
+    echo '<td>' . videos_thumb_html($thumb, 'Thumbnail for ' . $r['title']) . '</td>';
+    echo '<td><span class="vd-title">' . e($r['title']) . '</span><span class="vd-sub">' . e($r['original_filename']) . '</span></td>';
+    echo '<td>' . e($r['category']) . '</td>';
+    echo '<td>' . ($r['event_date'] ? e(date('d M Y', strtotime((string) $r['event_date']))) : '—') . '</td>';
+    echo '<td class="vd-nowrap">' . e(videos_fmt_size((int) $r['size_bytes'])) . '</td>';
+    echo '<td>' . videos_status_badge($st) . '</td>';
+    echo '<td><div class="vd-actions">';
+    if ($canEdit) echo '<a class="vd-btn vd-btn--ghost" href="/admin/videos/edit?id=' . $id . '">Edit</a>';
+    $op = fn(string $op, string $label, string $cls = 'vd-btn--ghost') => '<form method="post" action="/admin/videos/">' . csrf_field()
         . '<input type="hidden" name="id" value="' . $id . '"><input type="hidden" name="op" value="' . $op . '">'
-        . '<button class="btn ' . $cls . ' btn--sm" type="submit">' . $label . '</button></form>';
-    if ($canPublish && $st !== 'published') echo $op('publish', 'Approve & publish', 'btn--primary');
+        . '<button class="vd-btn ' . $cls . '" type="submit">' . $label . '</button></form>';
+    if ($canPublish && $st !== 'published') echo $op('publish', 'Approve &amp; publish', 'vd-btn--gold');
     if ($canPublish && $st === 'published') echo $op('unpublish', 'Unpublish');
     if ($canEdit && $st !== 'archived') echo $op('archive', 'Archive');
-    if ($canDelete) echo $op('delete', 'Delete');
+    if ($canDelete) echo $op('delete', 'Delete', 'vd-btn--danger');
     echo '</div></td></tr>';
 }
 echo '</tbody></table></div>';
