@@ -566,7 +566,7 @@ a.file-chip:hover { text-decoration: underline; }
 .vl-feature__body { padding: clamp(26px, 3.4vw, 46px); display: flex; flex-direction: column; justify-content: center; gap: 14px; }
 .vl-feature__kicker { margin: 0; display: flex; align-items: center; gap: 12px; font-size: 12px; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; color: #8a652c; }
 .vl-feature__kicker::before { content: ''; width: 34px; height: 1px; background: #c6a15b; }
-.vl-feature__title { margin: 0; font-family: var(--font-display); font-weight: 500; font-size: clamp(28px, 3vw, 42px); line-height: 1.15; color: #0f4a45; }
+.vl-feature__title { margin: 0; font-family: var(--font-display); font-weight: 500; font-size: clamp(28px, 3vw, 36px); line-height: 1.15; color: #0f4a45; }
 .vl-feature__desc { margin: 0; font-size: 16px; line-height: 1.7; color: rgba(23,37,42,.82); }
 .vl-feature__meta { margin: 0; font-size: 13px; color: rgba(23,37,42,.6); }
 .vl-feature__actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 6px; }
