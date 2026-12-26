@@ -736,3 +736,23 @@ dialog.vid-dialog[open] { animation: vidIn .28s ease both; }
 
 .vl-cta__panel { text-align: center; }
 .vl-cta__panel .eyebrow { justify-content: center; }
+
+/* ===== Round 4 polish ===== */
+/* Featured film: wider card (reference: 1320px frame, 7/5 split) */
+.vl-feature { width: min(1320px, calc(100vw - 40px)); margin: 0; position: relative; left: 50%; transform: translateX(-50%); grid-template-columns: 7fr 5fr; }
+.vl-feature__body { padding: clamp(26px, 3vw, 44px); }
+@media (max-width: 900px) { .vl-feature { width: 100%; left: 0; transform: none; grid-template-columns: 1fr; } }
+
+/* Campus films: three columns on desktop */
+.vl-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+@media (max-width: 960px) { .vl-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 620px) { .vl-grid { grid-template-columns: 1fr; } }
+
+/* Plan a visit panel: light matte container, centred heading */
+.vl-cta__panel { background: #f7f5ef; border: 1px solid rgba(15,61,58,.14); text-align: center; }
+.vl-cta__panel::before { display: none; }
+.vl-cta__panel .eyebrow { display: flex; justify-content: center; align-items: center; width: fit-content; margin: 0 auto; color: #8a652c; }
+.vl-cta__panel .eyebrow::before, .vl-cta__panel .eyebrow::after { background-color: #c6a15b; }
+.vl-cta__panel h2 { color: #0f4a45; }
+.vl-cta__panel p { color: rgba(23,37,42,.8); }
+.vl-cta__panel .btn--secondary { background: #fff; color: #0f4a45; border: 1px solid #0f4a45; }
