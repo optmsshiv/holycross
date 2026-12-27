@@ -129,7 +129,7 @@ echo adm_page_header([
         : null,
 ]);
 if (can('audit.view')) {
-    $st = db()->prepare('SELECT a.created_at, a.action, a.module, a.description, a.status, u.name AS who
+    $st = db()->prepare('SELECT a.created_at, a.action, a.module, a.description, a.status, a.user_id, u.name AS who
                          FROM audit_logs a LEFT JOIN users u ON u.id = a.user_id
                          ORDER BY a.id DESC LIMIT 8');
     $st->execute();
@@ -138,7 +138,7 @@ if (can('audit.view')) {
         $tblRows = [];
         foreach ($rows as $r) {
             $tblRows[] = ['cells' => [
-                e($r['who'] ?? 'system'),
+                $r['user_id'] === null ? 'system' : ($r['who'] ?? 'deleted user'),
                 '<code class="adm-action">' . e($r['action']) . '</code>',
                 e($r['module']),
                 e(mb_substr((string) $r['description'], 0, 70)) . (mb_strlen((string) $r['description']) > 70 ? '…' : ''),

@@ -3,6 +3,7 @@
 declare(strict_types=1);
 require_once __DIR__ . '/../includes/layout.php';
 require_once __DIR__ . '/../../includes/validation.php';
+require_once __DIR__ . '/../../includes/user_guard.php';
 
 admin_page_start('User Details', ['Users', 'Details']);
 require_permission('users.view');
@@ -14,6 +15,7 @@ $st->execute([(int) $id]);
 $u = $st->fetch();
 if (!$u) redirect('/admin/users/');
 $uid = (int) $u['id'];
+if ($u['role_name'] === 'Super Admin' && !is_super_admin_user()) redirect('/admin/users/');
 
 echo '<div class="adm-grid adm-grid--2">';
 echo '<div class="adm-card"><h2>' . e($u['name']) . '</h2><dl class="adm-kv">'
@@ -26,7 +28,11 @@ echo '<div class="adm-card"><h2>' . e($u['name']) . '</h2><dl class="adm-kv">'
    . '<dt>Password change due</dt><dd>' . ((int) $u['must_change_password'] === 1 ? 'yes - at next sign-in' : 'no') . '</dd>'
    . '</dl><div class="adm-actions">';
 if (can('users.edit')) echo '<a class="adm-btn adm-btn--ghost" href="/admin/users/edit?id=' . $uid . '">Edit</a>';
-if (can('users.edit') && $u['status'] === 'active') {
+$locked = $u['role_name'] === 'Administrator' && !is_super_admin_user();
+if (can('users.edit') && $u['status'] === 'active' && $locked) {
+    echo '<button class="adm-btn adm-btn--danger" type="button" disabled title="Only a Super Admin can deactivate an Administrator account">Deactivate</button>';
+}
+if (can('users.edit') && $u['status'] === 'active' && !$locked) {
     echo '<button class="adm-btn adm-btn--danger" type="button" data-confirm="Deactivate this account? The user will be signed out everywhere." data-confirm-title="Deactivate account" data-confirm-danger data-api="/api/users/status.php" data-payload="id=' . $uid . ';status=inactive" data-reload>Deactivate</button>';
 }
 echo '</div></div>';

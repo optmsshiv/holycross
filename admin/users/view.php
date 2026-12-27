@@ -45,16 +45,21 @@ echo '<div class="adm-card"><h2>Sessions</h2>'
    . '<p class="adm-hint">' . $live . ' live session(s). Sessions end on logout, timeout, password change or deactivation.</p>';
 
 if (can('audit.view')) {
-    $st = db()->prepare('SELECT created_at, action, module, status, ip_address FROM audit_logs
-                         WHERE user_id = ? ORDER BY id DESC LIMIT 10');
-    $st->execute([$uid]);
+    /* Own actions, plus admin actions taken on this account (ref_id = this user). */
+    $st = db()->prepare("SELECT a.created_at, a.action, a.module, a.description, a.status, a.ip_address,
+                                a.user_id, u.name AS who
+                         FROM audit_logs a LEFT JOIN users u ON u.id = a.user_id
+                         WHERE a.user_id = ? OR (a.module = 'users' AND a.ref_id = ?)
+                         ORDER BY a.id DESC LIMIT 15");
+    $st->execute([$uid, $uid]);
     $rows = $st->fetchAll();
     echo '<h3>Recent audit trail</h3>';
     if ($rows) {
-        echo '<div class="adm-table-wrap"><table class="adm-table"><thead><tr><th scope="col">When</th><th scope="col">Action</th><th scope="col">Module</th><th scope="col">Status</th><th scope="col">IP</th></tr></thead><tbody>';
+        echo '<div class="adm-table-wrap"><table class="adm-table"><thead><tr><th scope="col">When</th><th scope="col">By</th><th scope="col">Action</th><th scope="col">Details</th><th scope="col">Status</th><th scope="col">IP</th></tr></thead><tbody>';
         foreach ($rows as $r) {
-            echo '<tr><td>' . e($r['created_at']) . '</td><td>' . e($r['action']) . '</td><td>' . e($r['module'])
-               . '</td><td>' . e($r['status']) . '</td><td>' . e($r['ip_address']) . '</td></tr>';
+            $by = $r['user_id'] === null ? 'system' : ((int) $r['user_id'] === $uid ? 'this user' : ($r['who'] ?? 'deleted user'));
+            echo '<tr><td>' . e($r['created_at']) . '</td><td>' . e($by) . '</td><td><code class="adm-action">' . e($r['action']) . '</code></td><td>'
+               . e(mb_substr((string) $r['description'], 0, 120)) . '</td><td>' . e($r['status']) . '</td><td>' . e($r['ip_address']) . '</td></tr>';
         }
         echo '</tbody></table></div>';
     } else {
