@@ -13,6 +13,7 @@
  */
 declare(strict_types=1);
 require_once __DIR__ . '/includes/layout.php';
+require_once __DIR__ . '/../includes/user_guard.php';
 
 admin_page_start('Dashboard', [], 'Dashboard');
 require_permission('dashboard.view');
@@ -131,6 +132,7 @@ echo adm_page_header([
 if (can('audit.view')) {
     $st = db()->prepare('SELECT a.created_at, a.action, a.module, a.description, a.status, a.user_id, u.name AS who
                          FROM audit_logs a LEFT JOIN users u ON u.id = a.user_id
+                         WHERE 1 = 1' . audit_hide_super_sql('a') . '
                          ORDER BY a.id DESC LIMIT 8');
     $st->execute();
     $rows = $st->fetchAll();

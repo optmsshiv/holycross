@@ -49,7 +49,7 @@ if (can('audit.view')) {
     $st = db()->prepare("SELECT a.created_at, a.action, a.module, a.description, a.status, a.ip_address,
                                 a.user_id, u.name AS who
                          FROM audit_logs a LEFT JOIN users u ON u.id = a.user_id
-                         WHERE a.user_id = ? OR (a.module = 'users' AND a.ref_id = ?)
+                         WHERE (a.user_id = ? OR (a.module = 'users' AND a.ref_id = ?))" . audit_hide_super_sql('a') . "
                          ORDER BY a.id DESC LIMIT 15");
     $st->execute([$uid, $uid]);
     $rows = $st->fetchAll();
