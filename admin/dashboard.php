@@ -120,8 +120,108 @@ foreach ($moduleCards as [$m, $label, $n, $perm, $link, $note, $icon]) {
 }
 echo '</div></section>';
 
-echo '<div class="adm-grid adm-grid--dash">';
+echo '<div class="adm-stack adm-dash-bottom">';
 
+/* Status totals for the enquiry donut: all visible inboxes, soft-deleted excluded. */
+function dash_enq_status_totals(array $sources): array {
+    $t = ['new' => 0, 'in_progress' => 0, 'resolved' => 0, 'spam' => 0];
+    foreach ($sources as [$type, $table]) {
+        try {
+            $st = db()->query('SELECT status, COUNT(*) AS c FROM ' . $table . ' WHERE deleted_at IS NULL GROUP BY status');
+            foreach ($st->fetchAll() as $r) {
+                if (isset($t[$r['status']])) $t[$r['status']] += (int) $r['c'];
+            }
+        } catch (Throwable $e) { /* table missing: count as zero */ }
+    }
+    return $t;
+}
+
+/* Accessible inline-SVG donut + legend (no chart library, no external assets). */
+function dash_enq_donut(array $totals): string {
+    $colors = ['new' => '#C6A15B', 'in_progress' => '#0F4C4C', 'resolved' => '#3F7D58', 'spam' => '#9A4A3C'];
+    $labels = enq_status_labels();
+    $sum = array_sum($totals);
+    $circ = 2 * M_PI * 40;
+    $svg = ''; $legend = ''; $offset = 0.0;
+    if ($sum > 0) {
+        foreach ($totals as $k => $n) {
+            if ($n === 0) continue;
+            $len = $circ * $n / $sum;
+            $svg .= '<circle cx="50" cy="50" r="40" fill="none" stroke="' . $colors[$k] . '" stroke-width="16"'
+                  . ' stroke-dasharray="' . round($len, 3) . ' ' . round($circ - $len, 3) . '"'
+                  . ' stroke-dashoffset="' . round(-$offset, 3) . '"/>';
+            $offset += $len;
+        }
+    } else {
+        $svg = '<circle cx="50" cy="50" r="40" fill="none" stroke="#DCDBD6" stroke-width="16"/>';
+    }
+    foreach ($totals as $k => $n) {
+        $legend .= '<li><span class="enq-donut__sw" style="background:' . $colors[$k] . '" aria-hidden="true"></span>'
+                 . '<span>' . e($labels[$k] ?? $k) . '</span><strong>' . (int) $n . '</strong></li>';
+    }
+    $summary = $sum . ' enquiries: ' . implode(', ', array_map(fn($k, $n) => $n . ' ' . ($labels[$k] ?? $k), array_keys($totals), $totals));
+    return '<div class="enq-donut">'
+         . '<svg class="enq-donut__chart" viewBox="0 0 100 100" role="img" aria-label="' . e($summary) . '">'
+         . '<g transform="rotate(-90 50 50)">' . $svg . '</g>'
+         . '<text x="50" y="54" text-anchor="middle" class="enq-donut__total">' . (int) $sum . '</text></svg>'
+         . '<ul class="enq-donut__legend">' . $legend . '</ul></div>';
+}
+
+/* ---------- recent enquiries (Step 9 inboxes; Step 10b replaced the
+   old "not yet configured" placeholder with the real thing) ---------- */
+echo '<section class="adm-card" id="contact-enquiries" aria-labelledby="contact-enquiries-h">'
+   . '<div class="adm-sect__head"><h2 id="contact-enquiries-h">Recent enquiries</h2></div>';
+if ($canEnq) {
+    $enqRows = [];
+    $enqSources = [];
+    if (can('admissions.view')) {
+        $enqSources[] = ['admission', 'admission_enquiries',
+            "SELECT id, student_name AS who, applying_for AS what, status, is_read, created_at
+             FROM admission_enquiries WHERE deleted_at IS NULL ORDER BY id DESC LIMIT 3"];
+    }
+    if (can('contact.view')) {
+        $enqSources[] = ['contact', 'contact_enquiries',
+            "SELECT id, name AS who, subject AS what, status, is_read, created_at
+             FROM contact_enquiries WHERE deleted_at IS NULL ORDER BY id DESC LIMIT 3"];
+    }
+    foreach ($enqSources as [$type, $table, $sqlQ]) {
+        try { $st = db()->query($sqlQ); } catch (Throwable $e) { continue; }
+        foreach ($st->fetchAll() as $r) {
+            /* adm_table() renders rows through a 'cells' key; a bare list
+               produced empty <tr> rows, so the card looked blank. */
+            $enqRows[] = ['cells' => [
+                '<a href="/admin/enquiries/view?type=' . $type . '&id=' . (int) $r['id'] . '">'
+                    . e($r['who'] ?: '(no name)') . ((int) $r['is_read'] === 0 ? ' <span class="adm-badge adm-badge--role">new</span>' : '') . '</a>',
+                e($type === 'admission' ? 'Admission' : 'Contact'),
+                e(mb_substr((string) ($r['what'] ?? ''), 0, 60)),
+                enq_badge((string) $r['status']),
+                '<time datetime="' . e(str_replace(' ', 'T', (string) $r['created_at'])) . '">' . e((string) $r['created_at']) . '</time>',
+            ]];
+        }
+    }
+    if ($enqRows) {
+        $enqTotals = dash_enq_status_totals(array_map(fn($x) => [$x[0], $x[1]], $enqSources));
+        echo '<div class="enq-split">' . dash_enq_donut($enqTotals) . '<div class="enq-split__table">';
+        echo adm_table([
+            'columns' => [
+                ['label' => 'From'], ['label' => 'Type'], ['label' => 'Subject / Applying for'],
+                ['label' => 'Status'], ['label' => 'Received'],
+            ],
+            'rows' => $enqRows,
+            'caption' => 'Latest admission and contact enquiries',
+        ]);
+        echo '</div></div>';
+        echo '<p class="adm-hint"><a href="/admin/enquiries/' . (can('admissions.view') ? 'admission' : 'contact') . '">Open the enquiry inboxes</a></p>';
+    } else {
+        echo adm_empty_state('No enquiries yet',
+            'Submissions from the public admission and contact forms appear here the moment they arrive.',
+            'mail');
+    }
+} else {
+    echo adm_empty_state('Enquiries restricted',
+        'Enquiry details are limited to roles holding the admissions.view or contact.view permission.', 'mail');
+}
+echo '</section>';
 /* ---------- recent activity from the Stage 8 audit log (brief §9) ---------- */
 echo '<section class="adm-card adm-activity" id="recent-activity" aria-labelledby="recent-activity-h">';
 echo adm_page_header([
@@ -166,58 +266,6 @@ if (can('audit.view')) {
 }
 echo '</section>';
 
-/* ---------- recent enquiries (Step 9 inboxes; Step 10b replaced the
-   old "not yet configured" placeholder with the real thing) ---------- */
-echo '<section class="adm-card" id="contact-enquiries" aria-labelledby="contact-enquiries-h">'
-   . '<div class="adm-sect__head"><h2 id="contact-enquiries-h">Recent enquiries</h2></div>';
-if ($canEnq) {
-    $enqRows = [];
-    $enqSources = [];
-    if (can('admissions.view')) {
-        $enqSources[] = ['admission', 'admission_enquiries',
-            "SELECT id, student_name AS who, applying_for AS what, status, is_read, created_at
-             FROM admission_enquiries WHERE deleted_at IS NULL ORDER BY id DESC LIMIT 3"];
-    }
-    if (can('contact.view')) {
-        $enqSources[] = ['contact', 'contact_enquiries',
-            "SELECT id, name AS who, subject AS what, status, is_read, created_at
-             FROM contact_enquiries WHERE deleted_at IS NULL ORDER BY id DESC LIMIT 3"];
-    }
-    foreach ($enqSources as [$type, $table, $sqlQ]) {
-        try { $st = db()->query($sqlQ); } catch (Throwable $e) { continue; }
-        foreach ($st->fetchAll() as $r) {
-            /* adm_table() renders rows through a 'cells' key; a bare list
-               produced empty <tr> rows, so the card looked blank. */
-            $enqRows[] = ['cells' => [
-                '<a href="/admin/enquiries/view?type=' . $type . '&id=' . (int) $r['id'] . '">'
-                    . e($r['who'] ?: '(no name)') . ((int) $r['is_read'] === 0 ? ' <span class="adm-badge adm-badge--role">new</span>' : '') . '</a>',
-                e($type === 'admission' ? 'Admission' : 'Contact'),
-                e(mb_substr((string) ($r['what'] ?? ''), 0, 60)),
-                enq_badge((string) $r['status']),
-                '<time datetime="' . e(str_replace(' ', 'T', (string) $r['created_at'])) . '">' . e((string) $r['created_at']) . '</time>',
-            ]];
-        }
-    }
-    if ($enqRows) {
-        echo adm_table([
-            'columns' => [
-                ['label' => 'From'], ['label' => 'Type'], ['label' => 'Subject / Applying for'],
-                ['label' => 'Status'], ['label' => 'Received'],
-            ],
-            'rows' => $enqRows,
-            'caption' => 'Latest admission and contact enquiries',
-        ]);
-        echo '<p class="adm-hint"><a href="/admin/enquiries/' . (can('admissions.view') ? 'admission' : 'contact') . '">Open the enquiry inboxes</a></p>';
-    } else {
-        echo adm_empty_state('No enquiries yet',
-            'Submissions from the public admission and contact forms appear here the moment they arrive.',
-            'mail');
-    }
-} else {
-    echo adm_empty_state('Enquiries restricted',
-        'Enquiry details are limited to roles holding the admissions.view or contact.view permission.', 'mail');
-}
-echo '</section>';
 echo '</div>';
 
 echo '</div>'; /* /.adm-stack */

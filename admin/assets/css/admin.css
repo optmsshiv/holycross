@@ -485,6 +485,40 @@ fieldset.adm-plain { border: 0; margin: 0; padding: 0; min-width: 0; }
 .adm-grid--dash { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); align-items: start; }
 .adm-grid--dash > .adm-card { height: 100%; }
 
+/* quick actions: an even grid of equal buttons that fills the card (no ragged right-aligned rows) */
+.adm-quickbar { display: block; }
+.adm-quickbar__head { margin-bottom: 14px; }
+.adm-quickbar .adm-actions { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 10px; justify-content: stretch; }
+.adm-quickbar .adm-actions > * { width: 100%; justify-content: center; text-align: center; margin: 0; box-sizing: border-box; }
+@media (max-width: 560px) {
+  .adm-quickbar .adm-actions { grid-template-columns: 1fr; }
+}
+
+/* enquiry status donut beside the latest enquiries table */
+.enq-split { display: grid; grid-template-columns: 240px minmax(0, 1fr); gap: 24px; align-items: start; }
+.enq-split__table { min-width: 0; }
+.enq-donut { display: flex; flex-direction: column; align-items: center; gap: 14px; }
+.enq-donut__chart { width: 170px; height: 170px; }
+.enq-donut__total { font-family: var(--serif); font-size: 20px; fill: var(--teal); font-weight: 600; }
+.enq-donut__legend { list-style: none; margin: 0; padding: 0; width: 100%; display: grid; gap: 6px; font-size: 13.5px; }
+.enq-donut__legend li { display: grid; grid-template-columns: 12px 1fr auto; align-items: center; gap: 8px; }
+.enq-donut__legend strong { color: var(--teal); }
+.enq-donut__sw { width: 12px; height: 12px; border-radius: 3px; display: inline-block; }
+@media (max-width: 760px) {
+  .enq-split { grid-template-columns: 1fr; }
+  .enq-donut { flex-direction: row; justify-content: center; flex-wrap: wrap; }
+  .enq-donut__chart { width: 130px; height: 130px; }
+  .enq-donut__legend { width: auto; min-width: 160px; }
+  .enq-split__table .adm-table { min-width: 560px; }
+}
+
+/* dashboard bottom: enquiries, then activity, both full width */
+.adm-dash-bottom { gap: 22px; }
+.adm-dash-bottom > .adm-card { height: auto; }
+@media (max-width: 760px) {
+  .adm-activity .adm-table { min-width: 640px; }
+}
+
 /* 7 module tiles: even 4-up rows on wide screens, tidy 2-up below */
 .adm-modgrid { gap: 14px; }
 .adm-modgrid .adm-stat { padding: 18px 20px; }
