@@ -2,6 +2,7 @@
 /** My profile: identity read-only except display name; no secrets shown. */
 declare(strict_types=1);
 require_once __DIR__ . '/includes/layout.php';
+require_once __DIR__ . '/../includes/cms.php';
 
 admin_page_start('My Profile', ['My Profile']);
 $u = current_user();
@@ -13,8 +14,8 @@ echo '<div class="adm-card"><h2>Account</h2><dl class="adm-kv">'
    . '<dt>Username</dt><dd>' . e($u['username']) . '</dd>'
    . '<dt>Role</dt><dd><span class="adm-badge adm-badge--role">' . e($u['role_name']) . '</span></dd>'
    . '<dt>Status</dt><dd><span class="adm-badge adm-badge--' . e($u['status']) . '">' . e($u['status']) . '</span></dd>'
-   . '<dt>Last sign-in</dt><dd>' . e($u['last_login_at'] ?? 'this session') . '</dd>'
-   . '<dt>Member since</dt><dd>' . e($u['created_at']) . '</dd>'
+   . '<dt>Last sign-in</dt><dd>' . e($u['last_login_at'] ? cms_fmt_date((string) $u['last_login_at'], 'd M Y · h:i:s A') : 'this session') . '</dd>'
+   . '<dt>Member since</dt><dd>' . e(cms_fmt_date((string) $u['created_at'], 'd M Y · h:i:s A')) . '</dd>'
    . '<dt>Profile photo</dt><dd>Uploaded photos arrive with the content stages; a neutral initial is shown meanwhile.</dd>'
    . '</dl></div>';
 

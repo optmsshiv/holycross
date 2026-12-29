@@ -4,6 +4,7 @@ declare(strict_types=1);
 require_once __DIR__ . '/../../includes/validation.php';
 require_once __DIR__ . '/../../includes/user_guard.php';
 require_once __DIR__ . '/../includes/layout.php';
+require_once __DIR__ . '/../../includes/cms.php';
 
 admin_page_start('Users', ['Users']);
 require_permission('users.view');
@@ -30,7 +31,7 @@ $total = (int) $st->fetchColumn();
 $pages = max(1, (int) ceil($total / $perPage));
 $page  = min($page, $pages);
 
-$st = db()->prepare("SELECT u.id, u.name, u.email, u.username, u.status, u.last_login_at, u.created_at, r.name AS role_name
+$st = db()->prepare("SELECT u.id, u.name, u.email, u.username, u.status, u.last_login_at, u.created_at, u.role_id, r.name AS role_name
                      FROM users u JOIN roles r ON r.id = u.role_id
                      $whereSql ORDER BY u.name ASC LIMIT $perPage OFFSET " . (($page - 1) * $perPage));
 $st->execute($args);
@@ -60,11 +61,12 @@ foreach ($rows as $r) {
        . '<td>' . e($r['email']) . '</td>'
        . '<td><span class="adm-badge adm-badge--role">' . e($r['role_name']) . '</span></td>'
        . '<td><span class="adm-badge adm-badge--' . e($r['status']) . '">' . e($r['status']) . '</span></td>'
-       . '<td>' . e($r['last_login_at'] ?? 'never') . '</td>'
-       . '<td>' . e($r['created_at']) . '</td>'
+       . '<td>' . e($r['last_login_at'] ? cms_fmt_date((string) $r['last_login_at'], 'd M Y · h:i:s A') : 'never') . '</td>'
+       . '<td>' . e(cms_fmt_date((string) $r['created_at'], 'd M Y · h:i:s A')) . '</td>'
        . '<td><div class="adm-actions">';
     echo '<a class="adm-btn adm-btn--ghost adm-btn--sm" href="/admin/users/view?id=' . (int) $r['id'] . '">View</a>';
     if (can('users.edit')) echo '<a class="adm-btn adm-btn--ghost adm-btn--sm" href="/admin/users/edit?id=' . (int) $r['id'] . '">Edit</a>';
+    if (can_edit_role_matrix((int) $r['role_id'])) echo '<a class="adm-btn adm-btn--ghost adm-btn--sm" href="/admin/roles/permissions?role=' . (int) $r['role_id'] . '">Permissions</a>';
     $locked = $r['role_name'] === 'Administrator' && !is_super_admin_user();
     if (can('users.edit') && $locked && $r['status'] === 'active') {
         echo '<button class="adm-btn adm-btn--danger adm-btn--sm" type="button" disabled title="Only a Super Admin can deactivate an Administrator account">Deactivate</button>';

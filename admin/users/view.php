@@ -2,6 +2,7 @@
 /** User detail: identity, role, sessions, recent audit trail. users.view. */
 declare(strict_types=1);
 require_once __DIR__ . '/../includes/layout.php';
+require_once __DIR__ . '/../../includes/cms.php';
 require_once __DIR__ . '/../../includes/validation.php';
 require_once __DIR__ . '/../../includes/user_guard.php';
 
@@ -23,8 +24,8 @@ echo '<div class="adm-card"><h2>' . e($u['name']) . '</h2><dl class="adm-kv">'
    . '<dt>Username</dt><dd>' . e($u['username']) . '</dd>'
    . '<dt>Role</dt><dd><span class="adm-badge adm-badge--role">' . e($u['role_name']) . '</span></dd>'
    . '<dt>Status</dt><dd><span class="adm-badge adm-badge--' . e($u['status']) . '">' . e($u['status']) . '</span></dd>'
-   . '<dt>Last sign-in</dt><dd>' . e($u['last_login_at'] ?? 'never') . '</dd>'
-   . '<dt>Created</dt><dd>' . e($u['created_at']) . '</dd>'
+   . '<dt>Last sign-in</dt><dd>' . e($u['last_login_at'] ? cms_fmt_date((string) $u['last_login_at'], 'd M Y · h:i:s A') : 'never') . '</dd>'
+   . '<dt>Created</dt><dd>' . e(cms_fmt_date((string) $u['created_at'], 'd M Y · h:i:s A')) . '</dd>'
    . '<dt>Password change due</dt><dd>' . ((int) $u['must_change_password'] === 1 ? 'yes - at next sign-in' : 'no') . '</dd>'
    . '</dl><div class="adm-actions">';
 if (can('users.edit')) echo '<a class="adm-btn adm-btn--ghost" href="/admin/users/edit?id=' . $uid . '">Edit</a>';
@@ -58,7 +59,7 @@ if (can('audit.view')) {
         echo '<div class="adm-table-wrap"><table class="adm-table"><thead><tr><th scope="col">When</th><th scope="col">By</th><th scope="col">Action</th><th scope="col">Details</th><th scope="col">Status</th><th scope="col">IP</th></tr></thead><tbody>';
         foreach ($rows as $r) {
             $by = $r['user_id'] === null ? 'system' : ((int) $r['user_id'] === $uid ? 'this user' : ($r['who'] ?? 'deleted user'));
-            echo '<tr><td>' . e($r['created_at']) . '</td><td>' . e($by) . '</td><td><code class="adm-action">' . e($r['action']) . '</code></td><td>'
+            echo '<tr><td>' . e(cms_fmt_date((string) $r['created_at'], 'd M Y · h:i:s A')) . '</td><td>' . e($by) . '</td><td><code class="adm-action">' . e($r['action']) . '</code></td><td>'
                . e(mb_substr((string) $r['description'], 0, 120)) . '</td><td>' . e($r['status']) . '</td><td>' . e($r['ip_address']) . '</td></tr>';
         }
         echo '</tbody></table></div>';

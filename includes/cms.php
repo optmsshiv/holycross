@@ -684,8 +684,8 @@ function cms_public_payload(string $module, array $rows, bool $withPhotos = fals
             case 'events':
                 $today = date('Y-m-d');
                 $disp = $r['event_date'] > $today ? 'upcoming' : ($r['event_date'] === $today ? 'today' : 'completed');
-                $time = $r['start_time'] ? date('g:i a', strtotime((string) $r['start_time'])) : '';
-                if ($r['end_time']) $time .= ($time ? ' – ' : '') . date('g:i a', strtotime((string) $r['end_time']));
+                $time = $r['start_time'] ? date('h:i:s A', strtotime((string) $r['start_time'])) : '';
+                if ($r['end_time']) $time .= ($time ? ' – ' : '') . date('h:i:s A', strtotime((string) $r['end_time']));
                 $out[] = [
                     'id' => $r['slug'], 'slug' => $r['slug'], 'title' => $r['title'],
                     'category' => $r['category'], 'excerpt' => $r['short_description'],

@@ -2,6 +2,7 @@
 /** Roles listing with grant + account counts. roles.view. */
 declare(strict_types=1);
 require_once __DIR__ . '/../includes/layout.php';
+require_once __DIR__ . '/../../includes/user_guard.php';
 
 admin_page_start('Roles & Permissions', ['Roles']);
 require_permission('roles.view');
@@ -11,6 +12,8 @@ $st = db()->query('SELECT r.id, r.name, r.description, r.is_system,
                           (SELECT COUNT(*) FROM users u WHERE u.role_id = r.id AND u.status = "active") AS members
                    FROM roles r ORDER BY r.id');
 $rows = $st->fetchAll();
+/* Super Admin role is hidden from everyone except Super Admin. */
+if (!is_super_admin_user()) $rows = array_values(array_filter($rows, fn($r) => $r['name'] !== 'Super Admin'));
 
 echo '<div class="adm-toolbar">';
 if (can('roles.manage')) echo '<a class="adm-btn" href="/admin/roles/create">Add role</a>';
@@ -26,9 +29,9 @@ foreach ($rows as $r) {
        . '<td><div class="adm-actions">';
     if (can('roles.manage')) {
         echo '<a class="adm-btn adm-btn--ghost adm-btn--sm" href="/admin/roles/edit?id=' . (int) $r['id'] . '">Edit</a>';
-        if ($r['name'] !== 'Super Admin') {
-            echo '<a class="adm-btn adm-btn--ghost adm-btn--sm" href="/admin/roles/permissions?role=' . (int) $r['id'] . '">Permissions</a>';
-        }
+    }
+    if (can_edit_role_matrix((int) $r['id'])) {
+        echo '<a class="adm-btn adm-btn--ghost adm-btn--sm" href="/admin/roles/permissions?role=' . (int) $r['id'] . '">Permissions</a>';
     }
     echo '</div></td></tr>';
 }

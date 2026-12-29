@@ -14,6 +14,7 @@
 declare(strict_types=1);
 require_once __DIR__ . '/includes/layout.php';
 require_once __DIR__ . '/../includes/user_guard.php';
+require_once __DIR__ . '/../includes/cms.php';   // cms_fmt_date() for timestamps
 
 admin_page_start('Dashboard', [], 'Dashboard');
 require_permission('dashboard.view');
@@ -25,7 +26,7 @@ echo '<div class="adm-stack">';
 
 echo admin_page_header([
     'title'       => 'Welcome back, ' . $u['name'],
-    'description' => 'Signed in as ' . $u['role_name'] . '. Last sign-in: ' . ($u['last_login_at'] ?? 'first session') . '.',
+    'description' => 'Signed in as ' . $u['role_name'] . '. Last sign-in: ' . ($u['last_login_at'] ? cms_fmt_date((string) $u['last_login_at'], 'd M Y · h:i:s A') : 'first session') . '.',
 ]);
 
 /* ---------- quick actions (brief §10): top of page, no fake CRUD ---------- */
@@ -144,7 +145,7 @@ if (can('audit.view')) {
                 '<code class="adm-action">' . e($r['action']) . '</code>',
                 e($r['module']),
                 e(mb_substr((string) $r['description'], 0, 70)) . (mb_strlen((string) $r['description']) > 70 ? '…' : ''),
-                '<time datetime="' . e(str_replace(' ', 'T', (string) $r['created_at'])) . '">' . e($r['created_at']) . '</time>',
+                '<time datetime="' . e(str_replace(' ', 'T', (string) $r['created_at'])) . '">' . e(cms_fmt_date((string) $r['created_at'], 'd M Y · h:i:s A')) . '</time>',
                 adm_status_badge((string) $r['status']),
             ]];
         }

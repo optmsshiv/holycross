@@ -6,6 +6,8 @@
 declare(strict_types=1);
 require_once __DIR__ . '/../includes/layout.php';
 require_once __DIR__ . '/../../includes/validation.php';
+require_once __DIR__ . '/../../includes/user_guard.php';
+require_once __DIR__ . '/../../includes/cms.php';
 
 admin_page_start('Audit Logs', ['Audit Logs']);
 require_permission('audit.view');
@@ -25,7 +27,7 @@ if ($action !== '') { $where[] = 'a.action = ?'; $args[] = $action; }
 if ($userId !== '') { $where[] = 'a.user_id = ?'; $args[] = (int) $userId; }
 if ($from !== '')   { $where[] = 'a.created_at >= ?'; $args[] = $from . ' 00:00:00'; }
 if ($to !== '')     { $where[] = 'a.created_at <= ?'; $args[] = $to . ' 23:59:59'; }
-$whereSql = $where ? 'WHERE ' . implode(' AND ', $where) : '';
+$whereSql = 'WHERE 1 = 1' . ($where ? ' AND ' . implode(' AND ', $where) : '') . audit_hide_super_sql('a');
 
 $st = db()->prepare("SELECT COUNT(*) FROM audit_logs a $whereSql");
 $st->execute($args);
@@ -37,8 +39,11 @@ $st = db()->prepare("SELECT a.*, u.name AS who FROM audit_logs a LEFT JOIN users
                      $whereSql ORDER BY a.id DESC LIMIT $perPage OFFSET " . (($page - 1) * $perPage));
 $st->execute($args);
 $rows = $st->fetchAll();
-$actions = db()->query('SELECT DISTINCT action FROM audit_logs ORDER BY action')->fetchAll(PDO::FETCH_COLUMN);
-$users   = db()->query('SELECT id, name FROM users ORDER BY name')->fetchAll();
+$actions = db()->query('SELECT DISTINCT a.action FROM audit_logs a WHERE 1 = 1' . audit_hide_super_sql('a') . ' ORDER BY a.action')->fetchAll(PDO::FETCH_COLUMN);
+$userSql = is_super_admin_user()
+    ? 'SELECT id, name FROM users ORDER BY name'
+    : 'SELECT u.id, u.name FROM users u JOIN roles r ON r.id = u.role_id WHERE r.name <> \'Super Admin\' ORDER BY u.name';
+$users   = db()->query($userSql)->fetchAll();
 
 echo '<form method="get" action="/admin/audit/" class="adm-toolbar">';
 echo '<div class="adm-field"><label for="action">Action</label><select class="adm-control" id="action" name="action"><option value="">All actions</option>';
@@ -56,7 +61,7 @@ echo '<div class="adm-card"><p class="adm-hint">' . $total . ' entries. IP addre
 echo '<div class="adm-table-wrap"><table class="adm-table"><thead><tr><th scope="col">When</th><th scope="col">User</th><th scope="col">Action</th><th scope="col">Module</th><th scope="col">Description</th><th scope="col">IP</th><th scope="col">Status</th></tr></thead><tbody>';
 if (!$rows) echo '<tr><td colspan="7"><div class="adm-empty">No audit entries match these filters.</div></td></tr>';
 foreach ($rows as $r) {
-    echo '<tr><td>' . e($r['created_at']) . '</td><td>' . e($r['who'] ?? 'system') . '</td><td>' . e($r['action'])
+    echo '<tr><td>' . e(cms_fmt_date((string) $r['created_at'], 'd M Y · h:i:s A')) . '</td><td>' . e($r['who'] ?? 'system') . '</td><td>' . e($r['action'])
        . '</td><td>' . e($r['module']) . '</td><td>' . e($r['description']) . '</td><td>' . e($r['ip_address'])
        . '</td><td>' . e($r['status']) . '</td></tr>';
 }

@@ -19,14 +19,22 @@ function user_form(?array $user): string {
     $h .= adm_field('name', 'Full name', 'text', $user['name'] ?? '', true);
     $h .= adm_field('email', 'Email', 'email', $user['email'] ?? '', true);
     $h .= adm_field('username', 'Username', 'text', $user['username'] ?? '', true, '3-60 chars: letters, numbers, . - _');
-    $h .= '<div class="adm-field" data-field="role_id"><label for="role_id">Role <span class="req">*</span></label>'
-        . '<select class="adm-control" id="role_id" name="role_id" required>';
+    $roleLocked = !$isCreate && !can_change_user_role();
+    $h .= '<div class="adm-field" data-field="role_id"><label for="role_id">Role <span class="req">*</span></label>';
+    if ($roleLocked) {
+        $h .= '<input type="hidden" name="role_id" value="' . (int) $user['role_id'] . '">'
+            . '<select class="adm-control" id="role_id" disabled>';
+    } else {
+        $h .= '<select class="adm-control" id="role_id" name="role_id" required>';
+    }
     foreach ($roles as $r) {
         if ($r['name'] === 'Super Admin' && !$viewerSuper) continue;
         $sel = !$isCreate && (int) $user['role_id'] === (int) $r['id'] ? ' selected' : '';
         $h .= '<option value="' . (int) $r['id'] . '"' . $sel . '>' . e($r['name']) . '</option>';
     }
-    $h .= '</select><p class="adm-err" data-err hidden></p></div>';
+    $h .= '</select>';
+    if ($roleLocked) $h .= '<p class="adm-hint">Only a Super Admin can change the role of an account.</p>';
+    $h .= '<p class="adm-err" data-err hidden></p></div>';
     $h .= '<div class="adm-field" data-field="status"><label for="status">Status</label>';
     if ($lockStatus) {
         $h .= '<input type="hidden" name="status" value="' . e((string) $user['status']) . '">'

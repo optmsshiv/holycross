@@ -63,6 +63,10 @@ if (!$errors && !$isCreate) {
     $st->execute([(int) $id]);
     $old = $st->fetch();
     if (!$old) json_out(false, 'User not found.', [], [], 404);
+    $oldRoleId = (int) $old['role_id'];
+    if (!can_change_user_role() && (int) $old['role_id'] !== (int) $roleId) {
+        $errors['role_id'] = 'Only a Super Admin can change the role of an account.';
+    }
     if (!is_super_admin_user()) {
         if ($old['name'] === 'Super Admin') {
             $errors['name'] = 'Only a Super Admin can change this account.';
@@ -89,7 +93,7 @@ if ($isCreate) {
                          VALUES (?,?,?,?,?,?,?,?,?)');
     $st->execute([$name, $email, $username, password_hash($pw, PASSWORD_DEFAULT), (int) $roleId, $status, 1, now_mysql(), now_mysql()]);
     $newId = (int) db()->lastInsertId();
-    audit_log('USER_CREATED', 'users', 'Account created for ' . $email . ' (role id ' . (int) $roleId . '). New sign-in must change password.');
+    audit_log('USER_CREATED', 'users', 'Account created for ' . $email . ' (role id ' . (int) $roleId . '). New sign-in must change password.', 'success', null, $newId);
     json_out(true, 'User created. They must change the temporary password at first sign-in.', ['id' => $newId]);
 }
 
@@ -97,19 +101,19 @@ if ($pw !== '') {
     $st = db()->prepare('UPDATE users SET name=?, email=?, username=?, role_id=?, status=?, password_hash=?, must_change_password=?, updated_at=? WHERE id=?');
     $st->execute([$name, $email, $username, (int) $roleId, $status, password_hash($pw, PASSWORD_DEFAULT), 1, now_mysql(), (int) $id]);
     session_revoke_user((int) $id, (int) $id === (int) $me['id']);
-    audit_log('USER_UPDATED', 'users', 'Account ' . $email . ' updated; password reset by administrator; other sessions revoked.');
+    audit_log('USER_UPDATED', 'users', 'Account ' . $email . ' updated; password reset by administrator; other sessions revoked.', 'success', null, (int) $id);
 } else {
     $st = db()->prepare('UPDATE users SET name=?, email=?, username=?, role_id=?, status=?, must_change_password=?, updated_at=? WHERE id=?');
     $st->execute([$name, $email, $username, (int) $roleId, $status, $mustChange, now_mysql(), (int) $id]);
     if ($status !== 'active') {
         session_revoke_user((int) $id);
-        audit_log('USER_DEACTIVATED', 'users', 'Account ' . $email . ' set to ' . $status . '; sessions revoked.');
+        audit_log('USER_DEACTIVATED', 'users', 'Account ' . $email . ' set to ' . $status . '; sessions revoked.', 'success', null, (int) $id);
     } else {
-        audit_log('USER_UPDATED', 'users', 'Account ' . $email . ' updated.');
+        audit_log('USER_UPDATED', 'users', 'Account ' . $email . ' updated.', 'success', null, (int) $id);
     }
 }
-if (input_str($in, 'role_id') !== '' && !$isCreate) {
-    audit_log('ROLE_CHANGED', 'users', 'Role of ' . $email . ' set to role id ' . (int) $roleId . '.');
+if (!$isCreate && (int) ($oldRoleId ?? 0) !== (int) $roleId) {
+    audit_log('ROLE_CHANGED', 'users', 'Role of ' . $email . ' set to role id ' . (int) $roleId . '.', 'success', null, (int) $id);
 }
 permissions_bump();
 json_out(true, 'User updated.', ['id' => (int) $id]);

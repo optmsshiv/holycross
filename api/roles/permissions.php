@@ -11,12 +11,13 @@ require_once __DIR__ . '/../../includes/auth.php';
 require_once __DIR__ . '/../../includes/csrf.php';
 require_once __DIR__ . '/../../includes/validation.php';
 require_once __DIR__ . '/../../includes/security_headers.php';
+require_once __DIR__ . '/../../includes/user_guard.php';
 
 send_security_headers();
 session_bootstrap();
 if (!is_post()) json_out(false, 'Method not allowed.', [], [], 405);
 csrf_require();
-$me = require_permission('roles.manage');
+$me = require_permission('roles.view');
 
 $in = request_input();
 $roleId = input_str($in, 'role_id');
@@ -33,9 +34,18 @@ if (!$role) json_out(false, 'Role not found.', [], [], 404);
 if ($role['name'] === 'Super Admin') {
     json_out(false, 'The Super Admin role always holds every permission and cannot be edited.', [], [], 422);
 }
-/* keep the acting user's own role administrable */
-if ((int) $me['role_id'] === (int) $roleId && !in_array('roles.manage', $wanted, true)) {
-    json_out(false, 'Your own role must keep the roles.manage permission.', [], [], 422);
+if (!can_edit_role_matrix((int) $roleId)) {
+    json_out(false, 'You cannot change the permissions of this role.', [], [], 403);
+}
+/* Non-Super Admin users can only grant permissions they hold themselves (no escalation). */
+if (!has_permission((int) $me['id'], 'roles.manage')) {
+    /* only newly added grants are checked; removing grants is always allowed */
+    $st = db()->prepare('SELECT p.slug FROM permissions p JOIN role_permissions rp ON rp.permission_id = p.id WHERE rp.role_id = ?');
+    $st->execute([(int) $roleId]);
+    $current = array_column($st->fetchAll(), 'slug');
+    $added = array_diff($wanted, $current);
+    $notHeld = array_filter($added, fn($slug) => !has_permission((int) $me['id'], $slug));
+    if ($notHeld) json_out(false, 'You can only grant permissions you hold yourself: ' . implode(', ', $notHeld) . '.', [], [], 403);
 }
 
 /* validate slugs against the catalogue */

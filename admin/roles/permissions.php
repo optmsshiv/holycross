@@ -6,17 +6,20 @@
 declare(strict_types=1);
 require_once __DIR__ . '/../includes/layout.php';
 require_once __DIR__ . '/../../includes/validation.php';
+require_once __DIR__ . '/../../includes/user_guard.php';
 
 admin_page_start('Permission Matrix', ['Roles', 'Permissions']);
 $me = require_permission('roles.view');
 
 $roles = db()->query('SELECT id, name FROM roles ORDER BY id')->fetchAll();
+/* Super Admin role is hidden from everyone except Super Admin. */
+if (!is_super_admin_user()) $roles = array_values(array_filter($roles, fn($r) => $r['name'] !== 'Super Admin'));
 $sel = (string) ($_GET['role'] ?? '');
-if (!v_int_id($sel)) $sel = (string) ($roles[1]['id'] ?? $roles[0]['id']);   // default: second role
+if (!v_int_id($sel)) $sel = (string) ($roles[0]['id'] ?? '');
 $role = null;
 foreach ($roles as $r) if ((int) $r['id'] === (int) $sel) $role = $r;
 if (!$role) redirect('/admin/roles/');
-$readonly = ($role['name'] === 'Super Admin') || !can('roles.manage');
+$readonly = !can_edit_role_matrix((int) $role['id']);
 
 $perms = db()->query('SELECT slug, module, action FROM permissions ORDER BY module, FIELD(action,"view","create","edit","delete","publish","manage"), id')->fetchAll();
 $granted = [];
