@@ -308,8 +308,41 @@
       var c = shell.classList.toggle("is-collapsed");
       collapseBtn.setAttribute("aria-pressed", c ? "true" : "false");
       localStorage.setItem("hcg-side-collapsed", c ? "1" : "0");
+      hideFlyout();
     });
   }
+  /* collapsed sidebar: hovering or focusing an icon shows its name in a flyout */
+  var flyout = document.querySelector("[data-flyout]");
+  function sideCollapsed() {
+    return !!(shell && shell.classList.contains("is-collapsed") && window.matchMedia("(min-width: 901px)").matches);
+  }
+  function hideFlyout() { if (flyout) flyout.hidden = true; }
+  function showFlyout(link) {
+    if (!flyout || !side || !sideCollapsed()) return hideFlyout();
+    var label = link.querySelector(".adm-nav__label");
+    if (!label) return hideFlyout();
+    flyout.textContent = label.textContent.trim();
+    var r = link.getBoundingClientRect();
+    flyout.style.top = (r.top + r.height / 2) + "px";
+    flyout.style.left = (side.getBoundingClientRect().right + 10) + "px";
+    flyout.hidden = false;
+  }
+  if (side && flyout) {
+    side.addEventListener("mouseover", function (e) {
+      var a = e.target.closest(".adm-nav__link");
+      if (a) showFlyout(a); else hideFlyout();
+    });
+    side.addEventListener("mouseleave", hideFlyout);
+    side.addEventListener("focusin", function (e) {
+      var a = e.target.closest(".adm-nav__link");
+      if (a) showFlyout(a);
+    });
+    side.addEventListener("focusout", hideFlyout);
+    side.addEventListener("scroll", hideFlyout, true);
+  }
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "Escape") { hideFlyout(); }
+  });
   document.addEventListener("keydown", function (e) {
     if (e.key === "Escape") { closeDrawer(); closeGSearch(); }
   });

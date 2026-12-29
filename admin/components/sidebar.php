@@ -63,8 +63,6 @@ function admin_sidebar(string $active = ''): void {
     echo '<aside class="adm-side" id="admSide" aria-label="Administration menu">';
     echo '<div class="adm-side__brand"><img class="adm-side__crest" src="/assets/img/school-logo.png" alt="" width="38" height="42">'
        . '<span class="adm-side__name">Holy Cross<small>Girls School · CMS</small></span></div>';
-    echo '<button class="adm-side__collapse" type="button" data-side-collapse aria-pressed="false" title="Collapse menu">'
-       . '<svg aria-hidden="true"><use href="#i-chevron"/></svg><span class="sr-only">Collapse sidebar</span></button>';
     echo '<nav class="adm-nav"><ul class="adm-nav__root">';
     foreach (admin_menu() as $group => $items) {
         $visible = array_values(array_filter($items, fn($it) => can($it[2])));
@@ -91,5 +89,9 @@ function admin_sidebar(string $active = ''): void {
         if ($group !== '') echo '</ul></li>';
     }
     echo '</ul></nav></aside>';
+    /* floating toggle: sits on the sidebar edge, outside the scrolling menu */
+    echo '<button class="adm-side__collapse" type="button" data-side-collapse aria-pressed="false" aria-controls="admSide" title="Collapse menu">'
+       . '<svg aria-hidden="true"><use href="#i-chevron"/></svg><span class="sr-only">Collapse sidebar</span></button>';
+    echo '<div class="adm-flyout" data-flyout hidden aria-hidden="true"></div>';
     echo '<div class="adm-backdrop" data-side-backdrop hidden></div>';
 }

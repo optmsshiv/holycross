@@ -610,3 +610,43 @@ fieldset.adm-plain { border: 0; margin: 0; padding: 0; min-width: 0; }
 .adm-clock { font-variant-numeric: tabular-nums; font-size: 13px; font-weight: 600; color: var(--teal); white-space: nowrap; padding: 8px 12px; border: 1px solid var(--line); border-radius: 999px; background: var(--white); }
 @media (max-width: 1100px) { .adm-clock { font-size: 12px; } }
 @media (max-width: 760px) { .adm-clock { display: none; } }
+
+/* ============================================================
+   SIDEBAR · pinned logo, scrolling menu only, floating toggle,
+   collapsed-state flyout labels (Step 10 · sidebar polish)
+   ============================================================ */
+.adm-shell { --side-w: 264px; }
+.adm-shell.is-collapsed { --side-w: 74px; }
+.adm-side { display: flex; flex-direction: column; overflow: hidden; padding: 0; }
+.adm-side__brand { flex: 0 0 auto; margin: 0; padding: 22px 22px 20px; min-height: 84px; box-sizing: border-box; }
+.adm-nav { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 18px 12px 32px; }
+@media (min-width: 901px) {
+  .adm-shell { grid-template-columns: var(--side-w) minmax(0, 1fr); }
+  .adm-side { position: sticky; top: 0; height: 100vh; }
+  .adm-side__collapse {
+    position: fixed; top: 96px; left: calc(var(--side-w) - 13px); right: auto; bottom: auto; margin: 0;
+    width: 26px; height: 26px; z-index: 60; border-radius: 50%;
+    background: var(--teal); color: var(--ivory); border: 2px solid var(--gold);
+    box-shadow: 0 2px 8px rgba(8,45,45,.28); transition: left .2s ease;
+    display: grid; place-items: center; cursor: pointer; padding: 0;
+  }
+  .adm-side__collapse:hover { background: var(--teal-dark); }
+  .adm-shell.is-collapsed .adm-side__collapse { left: calc(var(--side-w) - 13px); right: auto; top: 96px; bottom: auto; margin: 0; }
+  .adm-side__collapse:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+  .adm-shell.is-collapsed .adm-side__brand { padding: 22px 8px 20px; justify-content: center; }
+  .adm-shell.is-collapsed .adm-nav__label {
+    display: block; position: absolute; width: 1px; height: 1px; overflow: hidden;
+    clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap;
+  }
+  .adm-shell.is-collapsed .adm-nav__link { position: relative; }
+}
+@media (max-width: 900px) {
+  .adm-side__collapse { display: none !important; }
+}
+.adm-flyout {
+  position: fixed; transform: translateY(-50%); z-index: 80; pointer-events: none;
+  background: var(--teal-dark); color: var(--ivory); border-left: 3px solid var(--gold);
+  border-radius: var(--r); padding: 8px 14px; font-size: 13.5px; font-weight: 600;
+  white-space: nowrap; box-shadow: 0 6px 18px rgba(8,45,45,.28);
+}
+.adm-flyout[hidden] { display: none; }
