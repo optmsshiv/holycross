@@ -146,6 +146,10 @@ a.media:hover img, .media-zoom:hover img { transform: scale(1.045); }
   letter-spacing: .3em;
   text-transform: uppercase;
   writing-mode: vertical-rl;
+  padding: 14px 7px;
+  border-radius: 999px;
+  background: rgba(8, 45, 45, .78);
+  border: 1px solid rgba(247, 244, 237, .14);
 }
 .hero__scroll::after {
   content: "";
@@ -166,6 +170,7 @@ a.media:hover img, .media-zoom:hover img { transform: scale(1.045); }
   .hero__crest { width: 250px; height: 291px; top: 70px; right: -50px; }
   .hero__brand-name { font-size: 12.5px; letter-spacing: .2em; }
   .hero__meta { letter-spacing: .16em; gap: 10px; flex-wrap: wrap; }
+  .hero__brand { display: none; }
 }
 
 /* =============================================================

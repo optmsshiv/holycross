@@ -68,6 +68,11 @@
 
 /* Desktop navigation */
 .nav { display: flex; align-items: center; gap: 4px; }
+@media (min-width: 1501px) and (max-width: 1640px) {
+  .nav { gap: 0; }
+  .nav__link { padding-inline: 9px; }
+  .site-header__inner { gap: 18px; }
+}
 .nav > li { position: relative; }
 .nav__link {
   position: relative;
@@ -113,10 +118,18 @@
 .site-header.is-scrolled .btn--nav-cta { background: var(--clr-teal); border-color: var(--clr-teal); color: var(--clr-white); }
 .site-header.is-scrolled .btn--nav-cta:hover { background: var(--clr-teal-dark); }
 
+@media (max-width: 420px) {
+  .site-header__inner { gap: 12px; padding-inline: 16px; }
+  .brand { gap: 9px; }
+  .brand__crest { width: 32px; height: 37px; }
+  .brand__name { font-size: 16px; }
+  .brand__sub { font-size: 8px; letter-spacing: .2em; }
+}
+
 /* Inside the Stage 1 documentation sheet the header clears the doc sidebar */
 body.doc .site-header { left: var(--sidebar-w); }
 
-@media (max-width: 1100px) {
+@media (max-width: 1500px) {
   .site-header, body.doc .site-header { left: 0; }
   .nav, .header-actions .btn--nav-cta { display: none; }
   .header-burger {
